@@ -16,6 +16,7 @@ Download **Character Forge.html** and open it in a modern browser. This single f
 - Campaign tabs with dropdown and drag-and-drop character assignment.
 - Character locking that prevents editing and deletion until explicitly unlocked.
 - Browser autosave, portable JSON export/import, and confirmed character removal.
+- A collapsible side menu and a Settings tab for choosing the Overview's Peril Threshold position.
 - A4 character printing with two core pages, an optional Advancement sheet, recorded magic, and an optional tracker notes page.
 
 ## Saving your characters
@@ -49,6 +50,8 @@ node run-tests.cjs
 The app itself has no runtime dependencies. Python and Node.js are needed only for development.
 
 Peril, Damage and Horror stages are selected directly on Overview. Personal contains Scars, Corruption and Malignancies; Equipment contains weapons, supplies, silver and six object/penalty rows. The Condition Trackers tab manages Affliction and Injury recovery progress.
+
+Use the icon at the top-right of the side menu to hide it; the top-left icon restores it. In **Settings**, enable **Peril Threshold on the left** to move Peril before Attributes and Skills. It appears on the right by default. These display preferences are remembered in this browser.
 
 ## Full-library backup
 
