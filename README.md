@@ -17,6 +17,8 @@ Download **Character Forge.html** and open it in a modern browser. This single f
 - Character locking that prevents editing and deletion until explicitly unlocked.
 - Browser autosave, portable JSON export/import, and confirmed character removal.
 - A collapsible side menu and a Settings tab for choosing the Overview's Peril Threshold position.
+- Weapon Type choices (M / R / S), calculated attack success and automatic talent damage modifiers.
+- Per-character Notes and the talent-enabled Bag Of Curiosities with 18 supplies.
 - A4 character printing with two core pages, an optional Advancement sheet, recorded magic, and an optional tracker notes page.
 
 ## Saving your characters
@@ -31,7 +33,23 @@ Recognized talent and equipment keywords are explained in the app. Only purchase
 
 ## Print / PDF
 
-Choose A4, 100% scale, disable browser headers/footers, and enable background graphics for the parchment treatment. **Include Advancement sheet** adds its own page; **Include Affliction Trackers** appends all tracker notes on one page. **Export current state** includes track-stage dots and current Peril/Horror penalty annotations; it is unchecked by default. Long content scales to fit. Print layout has automated structural checks; visual pagination may vary by browser and still needs local review.
+Choose A4, 100% scale, disable browser headers/footers, and enable background graphics for the parchment treatment. **Include Advancement sheet** adds its own page; **Include Affliction Trackers** appends all tracker notes on one page. **Export current state** includes track-stage dots, Peril-adjusted success, Temporary Damage Bonus and Horror annotations; it is unchecked by default. Long content scales to fit. Print layout has automated structural checks; visual pagination may vary by browser and still needs local review.
+
+## Weapons and talent effects
+
+On Equipment, choose **M** (Melee), **R** (Ranged) or **S** (Blackpowder). The selected letter highlights; Overview and printouts show that selection under **Type**, with attack success under **%**. Existing weapons default to M. Purchased ranks, supported ancestral attack bonuses, talismans and Peril feed the percentage.
+
+Enter the weapon's base Damage formula. Automatic talent bonuses appear in the adjusted formula without changing the saved input. Hover damage for its breakdown. Melee and Ranged attack traits add their +1 Damage only to the matching weapon type. Forged in Battle uses related skill ranks, Iron Giant adds 1D6 to every type, and Calloused Body uses the higher final CB or BB for Melee damage references. Warg-blooded does not grant Agility Bonus.
+
+Purchased professional **Stand & Deliver** uses Persuasion for M attacks when higher than Melee. Equipment suggests a beneficial [FB] replacement for [AB] or [CB]; **Use [FB]** applies the chosen edit. **Battle Frenzy** adds 1D6 to M damage while Seriously Wounded, Grievously Wounded or Dying, stacking with Iron Giant. **The End Is Nigh** keeps +3 Damage Threshold and disables restoring the Damage Condition Track to Alive while purchased.
+
+Ancestral **Seal Skin** adds +1 to every Damage Threshold. **Clay Construct** ignores the -5% and -10% Peril skill penalties; -15% and Exhausted apply normally. **Saltborne** uses +3 or the combined eligible Peril bonus from other talents, whichever is higher, while equipment and situational modifiers still apply.
+
+**Temporary Damage Bonus** sits at the right of the weapons hint row on Overview. Positive or negative values apply to every weapon type. Clear it or enter 0 when it ends. It saves with the character and prints only with **Export current state**.
+
+## Notes and Bag Of Curiosities
+
+**Notes**, above Condition Trackers, saves a separate notes field for each character. Purchased professional **Bag Of Curiosities** enables 18 supply rows there: rows 1-6 share names and ratings with Equipment, and rows 7-18 are additional entries on Notes. Disabling the talent retains entries and makes the section read-only. Notes and all supply entries are included in character JSON and full backups, and character locks protect editing.
 
 ## Development
 

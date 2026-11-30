@@ -889,6 +889,8 @@ nav .campaign-nav-group .campaign-nav{margin-left:0;border-left:0;font-size:14px
 .condition-stage strong{font-size:13px;font-weight:600}
 .condition-stage small{display:block;font-size:11px;font-weight:400;color:var(--muted)}
 .condition-stage.is-current{background:#a6222912;color:var(--accent)}
+.condition-stage.is-unavailable{opacity:.5;cursor:not-allowed}
+#print-root .print-damage-track .print-track-row.is-unavailable .print-track-label{color:#756b5b;text-decoration:line-through}
 .condition-track-control:disabled .condition-stage{cursor:default}
 /* Override the generic reversed-column field layout for track options. */
 #overview .overview-controls .condition-track-control .condition-stage{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;min-height:32px;padding:6px;line-height:18px;text-align:left}
@@ -1010,3 +1012,47 @@ aside .app-brand-subtitle{font:500 15px/1.3 system-ui,sans-serif;letter-spacing:
 .settings-card h4{color:var(--accent)}
 .settings-option{display:flex;flex-direction:row;align-items:center;gap:10px;cursor:pointer}
 .settings-option input[type=checkbox]{flex:0 0 18px;width:18px;height:18px;margin:0;accent-color:var(--accent)}
+/* Weapon success follows its selected combat skill. */
+.weapon-skill-picker{display:inline-flex;gap:2px;vertical-align:middle}
+.weapon-skill-picker label{position:relative;display:block;margin:0;cursor:pointer}
+.weapon-skill-picker input[type=radio]{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;padding:0}
+.weapon-skill-picker span{display:flex;align-items:center;justify-content:center;width:24px;height:26px;border:1px solid var(--gold);border-radius:2px;background:var(--parchment);color:var(--ink);font:600 12px/1 system-ui,sans-serif}
+.weapon-skill-picker input:checked+span{background:var(--accent);border-color:var(--accent);color:white}
+.weapon-skill-picker input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+.weapon-skill-picker input:disabled+span{opacity:.6;cursor:default}
+.weapon-success{white-space:nowrap!important}
+.weapon-success .current-skill{display:inline;font-size:inherit;white-space:nowrap}
+.equipment-weapons th:first-child{width:28px}
+.equipment-weapons th:nth-child(3){width:88px}
+.sheet-weapons th:nth-child(3){width:44px;white-space:nowrap}
+.sheet-weapons .weapon-skill-cell{text-align:center}
+.equipment-weapons th:nth-child(4),.sheet-weapons th:nth-child(4){width:105px}
+.equipment-weapons table{min-width:850px}
+.equipment-weapons output.weapon-success{display:block;padding:7px 0;font-size:13px;line-height:20px}
+.equipment-weapons .weapon-damage-result{display:block;padding:3px 0 6px;font-size:11px;line-height:1.4;color:var(--accent)}
+.equipment-weapons .weapon-damage-result:empty{display:none}
+.weapon-damage-suggestion{font-size:11px;line-height:1.4;color:#705316;padding:3px 0}
+.weapon-damage-suggestion:empty{display:none}
+.weapon-damage-suggestion button{font-size:11px;padding:2px 5px;margin:3px 0}
+#overview .weapons-hint-row{display:flex;align-items:center;flex-wrap:wrap;gap:4px;border-top:1px solid var(--line)}
+#overview .weapons-hint-row>.table-hint{flex:1 1 400px;border:0}
+#overview .weapon-damage-modifier{padding:3px 8px;display:flex;justify-content:flex-end;margin-left:auto;flex:0 0 auto}
+#overview .weapon-damage-modifier>label{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:12px}
+#overview .weapon-damage-modifier input{width:80px;margin:0;padding:4px 6px;height:30px;text-align:center}
+.notes-page textarea{display:block;width:100%;min-height:50vh;line-height:1.6;resize:vertical}
+.notes-page h3{color:var(--accent)}
+.bag-curiosities-card>h3{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.bag-curiosities-max{font:600 14px/1.4 system-ui,sans-serif;white-space:nowrap}
+.bag-curiosities-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.bag-curiosities-groups>section{min-width:0}
+.bag-curiosities-groups h4{font-size:12px;color:var(--muted);margin:0 0 6px}
+.bag-curiosities-table th:first-child{width:28px}
+.bag-curiosities-table th:last-child{width:76px}
+.bag-curiosities-table tbody th{font-size:12px;font-weight:400;text-align:center;vertical-align:middle}
+.bag-curiosities-table td{vertical-align:middle}
+.bag-curiosities-table input{height:32px;min-height:0;margin:0;padding:4px 6px;font-size:13px}
+.bag-curiosities-table input[type=number]{text-align:center}
+@media screen and (max-width:1100px){.bag-curiosities-groups{grid-template-columns:1fr}}
+.sheet-weapons .weapon-skill-cell,.sheet-weapons .weapon-success{vertical-align:middle}
+#print-root .sheet-weapons th:nth-child(3){width:28px}
+#print-root .sheet-weapons th:nth-child(4){width:80px}

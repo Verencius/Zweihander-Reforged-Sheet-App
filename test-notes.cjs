@@ -1,0 +1,32 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const source=fs.readFileSync('schema.js','utf8')+'\n'+fs.readFileSync('app.js','utf8'),saved=new Map();
+function load(){
+ const elements=new Map(),el=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',value:'',listeners:{},removeAttribute(){},addEventListener(type,fn){(this.listeners[type]??=[]).push(fn);}});return elements.get(id);};
+ const ctx={document:{getElementById:el},localStorage:{getItem:key=>saved.get(key)??null,setItem:(key,value)=>saved.set(key,value)},window:{addEventListener(){}}};
+ vm.createContext(ctx);vm.runInContext(source,ctx);return {ctx,el};
+}
+let app=load(),nav=app.el('nav').innerHTML;
+assert(nav.indexOf('data-tab="Notes"')<nav.indexOf('data-tab="Trackers"'));
+vm.runInContext("tab='Notes';render();",app.ctx);
+assert.equal((app.el('editor').innerHTML.match(/data-key="character_notes"/g)||[]).length,1);
+const text='Session 1\nA clue & a promise.\n<script>alert(1)</script>';
+const edit=value=>{for(const handler of app.el('editor').listeners.input)handler({target:{dataset:{key:'character_notes'},type:'textarea',value}});};
+edit(text);
+assert.equal(JSON.parse(saved.get('zweihander-forge-v1'))[0].values.character_notes,text);
+assert.equal(app.ctx.createLibraryBackup().characters[0].values.character_notes,text);
+app=load();vm.runInContext("tab='Notes';render();",app.ctx);
+assert(app.el('editor').innerHTML.includes('Session 1\nA clue &amp; a promise.'));
+assert(app.el('editor').innerHTML.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
+assert(!app.el('editor').innerHTML.includes('<script>'));
+vm.runInContext("const firstNotesCharacter=current;current=blank();characters.push(current);render();",app.ctx);
+assert(!app.el('editor').innerHTML.includes('Session 1'),'Notes belong to a character');
+edit('Second character');
+vm.runInContext('current=firstNotesCharacter;current.locked=true;render();',app.ctx);
+assert(/data-key="character_notes"[^>]*disabled/.test(app.el('editor').innerHTML));
+edit('Ignored while locked');assert.equal(vm.runInContext('current.values.character_notes',app.ctx),text);
+const weapons=vm.runInContext('overviewParts.weapons',app.ctx);
+assert(weapons.indexOf('weapons-hint-row')>weapons.indexOf('</table>'),'Damage modifier is below the weapons table');
+assert(weapons.indexOf('weapon-damage-modifier')>weapons.indexOf('weapons-hint-row'));
+assert(weapons.indexOf('weapon-damage-modifier')>weapons.indexOf('Equip to apply Hardened'),'Modifier follows the left-hand hint');
+assert(!app.ctx.printMarkup().includes('data-key="damage_temporary"'));
+console.log('Passed: Notes navigation, per-character autosave/backups/reload, escaped multiline text and locks; temporary damage in the weapons hint footer.');

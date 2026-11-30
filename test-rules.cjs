@@ -9,6 +9,13 @@ v=base();v.armor_name='Plate';v.armor_dth=5;v.armor_bb=6;v.armor_qualities='Heav
 v=talent(base(),'professional','Spiritual Defense');v.scars_number=4;assert.equal(calc(v).damage.total,7);v.armor_qualities='Heavy';assert.equal(calc(v).damage.total,3);assert.equal(calc(v).spiritualBlocked,true);
 v=talent(base(),'ancestral','Servant of the Steward, Broad-bellied, Ironclad');v.armor_name='Leather';assert.equal(calc(v).peril.total,12);v.starving=true;v.peril_stress='stressed';assert.equal(calc(v).peril.total,8);
 v=talent(base(),'ancestral','Hide of Scales, Leathery Skin, Warg-blooded');v.damage_condition_track='seriously';assert.equal(calc(v).damage.total,10);v.armor_name='Leather';assert.equal(calc(v).damage.total,6);
+v=talent(base(),'ancestral','Warg-blooded');
+for(const [stage,damage] of [['alive',3],['lightly',3],['moderately',3],['seriously',6],['grievously',6],['dying',6]]){
+ v.damage_condition_track=stage;c=calc(v);
+ assert.equal(c.attributes.Agility.bonus,3,'Warg-blooded never grants Agility Bonus');
+ assert.equal(c.damage.total,damage,'Warg-blooded conditional Damage Threshold: '+stage);
+}
+v.profession_basic_toggle_9=false;assert.equal(calc(v).damage.total,3,'Unpurchased Warg-blooded does not grant Damage Threshold');
 v=talent(base(),'ancestral','Upper Crust');v.attribute_fellowship=55;assert.equal(calc(v).damage.total,5);
 v=talent(base(),'general','Salt of the Earth');talent(v,'professional','The End Is Nigh');assert.equal(calc(v).peril.total,9);assert.equal(calc(v).damage.total,7);
 v=base();for(let i=1;i<=5;i++){v['weapon_name_'+i]='Weapon';v['tool_'+i]='Tool';}v.silver=1999;v.burden_penalty=2;c=calc(v);assert.equal(c.initiative.burden,7);assert.equal(c.initiative.total,-1);talent(v,'ancestral','Strength of the Mountain, Prehensile Tail');talent(v,'professional','Fair Share');c=calc(v);assert.equal(c.weaponsLimit,8);assert.equal(c.toolsLimit,8);assert.equal(c.initiative.burden,3);
