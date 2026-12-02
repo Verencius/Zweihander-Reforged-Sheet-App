@@ -3,6 +3,7 @@
 !package.json
 !package-lock.json
 !version.json
+!database-schema.json
 *.pdf
 *.png
 *.jpg

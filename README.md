@@ -1,6 +1,6 @@
 # Zweihänder Reforged Character Forge
 
-An offline character sheet builder based on the accompanying World Anvil templates. Current app version: **1.1.86** (2026-12-02).
+An offline character sheet builder based on the accompanying World Anvil templates. Current app version: **1.2.0** (2026-12-03).
 
 ## Start
 
@@ -66,11 +66,18 @@ The Library stores reusable Spells, Rituals, Talents and Professions across char
 
 Search shows matching entries out of the total in the selected library and category. Collapsed talent rows show Professional, General or Ancestral Talent. Supplied Core catalogs import once; existing names and custom variations are preserved. **Add to Character** copies an entry into an empty compatible slot without marking it Purchased. Advancement also offers **+** to choose from Library and **−** to clear a row. A profession template can be used at any tier and leaves the player’s ancestral talent choice intact.
 
+## Database compatibility
+
+App releases, database schema versions and bundled catalog versions are independent. This release uses database schema **1** and catalog **2026.12.03.1**. About displays both. Local saves, character JSON, shared Library exports, full backups and `version.json` include metadata with the shared `zweihander-reforged` database identifier. Legacy unversioned data is migrated without changing the saved fields. Newer unsupported schemas are rejected before writes.
+
+The [shared database contract](DATABASE.md) and [Library JSON schema](database-schema.json) define the exchange format for future GM Companion integration. This release establishes compatibility metadata; it does not yet synchronize the two apps. Existing storage keys and export envelope formats remain compatible.
+
 ## Development
 
 Edit `index.html`, `app.js`, `style.css`, `schema.js`, and the bundled `*-talents.js` catalogs. Rebuild the single-file edition with Python 3:
 
 ```sh
+node generate-database-schema.cjs
 python package_app.py
 ```
 
@@ -80,7 +87,7 @@ Run the checks with Node.js:
 node run-tests.cjs
 ```
 
-The suite currently contains 55 test files. The app itself has no runtime dependencies. Python and Node.js are needed only for development.
+The suite currently contains 56 test files. The app itself has no runtime dependencies. Python and Node.js are needed only for development.
 
 Peril, Damage and Horror stages are selected directly on Overview. Personal contains Scars, Corruption and Malignancies; Equipment contains weapons, supplies, silver and six object/penalty rows. The Condition Trackers tab manages Affliction and Injury recovery progress.
 
