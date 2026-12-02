@@ -17,7 +17,7 @@ for(const [stage,damage] of [['alive',3],['lightly',3],['moderately',3],['seriou
 }
 v.profession_basic_toggle_9=false;assert.equal(calc(v).damage.total,3,'Unpurchased Warg-blooded does not grant Damage Threshold');
 v=talent(base(),'ancestral','Upper Crust');v.attribute_fellowship=55;assert.equal(calc(v).damage.total,5);
-v=talent(base(),'general','Salt of the Earth');talent(v,'professional','The End Is Nigh');assert.equal(calc(v).peril.total,9);assert.equal(calc(v).damage.total,7);
+v=talent(base(),'professional','Salt of the Earth');talent(v,'professional','The End Is Nigh','intermediate');assert.equal(calc(v).peril.total,9);assert.equal(calc(v).damage.total,7);
 v=base();for(let i=1;i<=5;i++){v['weapon_name_'+i]='Weapon';v['tool_'+i]='Tool';}v.silver=1999;v.burden_penalty=2;c=calc(v);assert.equal(c.initiative.burden,7);assert.equal(c.initiative.total,-1);talent(v,'ancestral','Strength of the Mountain, Prehensile Tail');talent(v,'professional','Fair Share');c=calc(v);assert.equal(c.weaponsLimit,8);assert.equal(c.toolsLimit,8);assert.equal(c.initiative.burden,3);
 v=talent(base(),'ancestral','Liquid Poise, Steam-powered');v.attribute_agility=55;v.peril_condition_track='minus15';v.peril_stress='terrified';talent(v,'general','Instincts, Supernatural Paranoia');v.armor_qualities='Ill-fitted';v.initiative_temporary=2;c=calc(v);assert.equal(c.initiative.total,15);assert.equal(c.stressPenalty,-6);
 v=talent(base(),'professional','Call to Arms');v.attribute_combat=55;assert.equal(calc(v).supplyMax,calc(v).attributes.Intelligence.bonus);

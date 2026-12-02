@@ -16,7 +16,7 @@ for(const modifier of [3,-2,0]){
  assert(!c.weapons[0].damageFormula.includes('+ -'));
 }
 assert.equal(ctx.calculate({...values,damage_temporary:-2}).weapons[0].damageFormula,'1D6+[CB] - 1 Damage');
-const cancelled=ctx.calculate({...values,damage_temporary:-1}).weapons[0];assert(ctx.equipmentWeaponDamage(cancelled,0).includes('Temporary Damage Bonus'),'Show temporary modifiers even when they cancel permanent bonuses');
+const cancelled=ctx.calculate({...values,damage_temporary:-1}).weapons[0];assert(ctx.weaponDamageMarkup(cancelled,0).includes('Temporary Damage Bonus'),'Show temporary modifiers even when they cancel permanent bonuses');
 ctx.fixture={...values,peril_stress:'frightened'};vm.runInContext('current.values={...current.values,...fixture};overview();',ctx);
 assert.equal((el('overview').innerHTML.match(/data-key="damage_temporary"/g)||[]).length,1);
 const change=value=>{for(const handler of el('overview').listeners.change)handler({target:{dataset:{key:'damage_temporary'},type:'number',value}});};

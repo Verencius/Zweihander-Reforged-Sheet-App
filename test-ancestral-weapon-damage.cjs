@@ -38,9 +38,9 @@ assert.equal(ctx.calculate(trait('Razor‑sharp Claws')).weapons[0].damageBonus,
 assert.equal(ctx.calculate(trait('Cloak and Dagger')).weapons[0].damageBonus,1);
 assert.equal(ctx.addWeaponDamage('',3,1),'');assert.equal(ctx.addWeaponDamage('4',2,1),'4 + 1D6 + 2');
 ctx.fixture={...v,peril_stress:'frightened'};vm.runInContext("current.values={...current.values,...fixture};tab='Equipment';render();",ctx);
-assert(el('editor').innerHTML.includes('Total: '));assert(el('overview').innerHTML.includes('1D6+[BB] + 1D6 + 7 Damage'));
+assert(!el('editor').innerHTML.includes('weapon-damage-result'));assert(!el('editor').innerHTML.includes('Total: '));assert(el('overview').innerHTML.includes('1D6+[BB] + 1D6 + 7 Damage'));
 for(const handler of el('editor').listeners.input)handler({target:{dataset:{key:'weapon_skill_1'},type:'radio',value:'R'}});
-assert(el('weapon-damage-1').innerHTML.includes('1D6+[CB] + 1D6 + 2 Damage'));
+assert(el('overview').innerHTML.includes('1D6+[CB] + 1D6 + 2 Damage'));
 assert.equal(ctx.createLibraryBackup().characters[0].values.weapon_damage_1,'1D6+[CB] Damage');
 el('print-current-state').checked=false;let printed=ctx.printMarkup();assert(printed.includes('1D6+[CB] + 1D6 + 2 Damage'));assert(!printed.includes('class="condition-penalty"'));
 el('print-current-state').checked=true;printed=ctx.printMarkup();assert(printed.includes('class="condition-penalty">-4'));

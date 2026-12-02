@@ -1,6 +1,6 @@
 # Zweihänder Reforged Character Forge
 
-An offline character sheet builder based on the accompanying World Anvil templates.
+An offline character sheet builder based on the accompanying World Anvil templates. Current app version: **1.1.86** (2026-12-02).
 
 ## Start
 
@@ -18,7 +18,10 @@ Download **Character Forge.html** and open it in a modern browser. This single f
 - Browser autosave, portable JSON export/import, and confirmed character removal.
 - A collapsible side menu and a Settings tab for choosing the Overview's Peril Threshold position.
 - Weapon Type choices (M / R / S), calculated attack success and automatic talent damage modifiers.
-- Per-character Notes and the talent-enabled Bag Of Curiosities with 18 supplies.
+- Per-character Backstory and Notes, with a remembered Backstory fold state and optional notes-only printing.
+- A shared Library for Spells, Rituals, Talents and Professions, with named custom libraries, entry and library locks, search counts, JSON export and bundled Core talents.
+- Library imports and clear controls on Advancement; profession names use the highest tier with a filled name and purchased Professional Talent.
+- The talent-enabled Bag Of Curiosities with 18 supplies, edited on Equipment and displayed on Overview.
 - A4 character printing with two core pages, an optional Advancement sheet, recorded magic, and an optional tracker notes page.
 
 ## Saving your characters
@@ -29,19 +32,25 @@ Characters and campaign assignments are stored in this browser on this device. E
 
 Purchased +5% attribute adjustments are applied before taking the attribute’s tens digit. Purchased bonus advances, ancestral bonuses and custom bonuses are added afterward. Thresholds and other dependent values use those final bonuses.
 
-Recognized talent and equipment keywords are explained in the app. Only purchased talent names activate their automatic effects; descriptions remain notes. The first nine purchased Basic advances are free. Special-case formulas follow the source templates where applicable; this app does not contain a profession or lifepath database.
+Recognized talent and equipment keywords are explained in the app. Only purchased talent names activate their automatic effects; descriptions remain notes. The first nine purchased Basic advances are free. Special-case formulas follow the source templates where applicable; the Core library contains the supplied General, Ancestral and Professional Talents; users can also save their own spells, rituals, talents and profession templates.
 
 ## Print / PDF
 
-Choose A4, 100% scale, disable browser headers/footers, and enable background graphics for the parchment treatment. **Include Advancement sheet** adds its own page; **Include Affliction Trackers** appends all tracker notes on one page. **Export current state** includes track-stage dots, Peril-adjusted success, Temporary Damage Bonus and Horror annotations; it is unchecked by default. Long content scales to fit. Print layout has automated structural checks; visual pagination may vary by browser and still needs local review.
+Choose A4, 100% scale, disable browser headers/footers, and enable background graphics for the parchment treatment. **Include Advancement sheet** adds its own page; **Include Affliction Trackers** appends all tracker notes on one page. **Include Notes** appends Backstory and Notes; **Print only notes** prints those fields without the character sheets. **Export current state** includes track-stage dots, Peril-adjusted success, Temporary Damage Bonus and Horror annotations; it is unchecked by default. Long content scales to fit. Print layout has automated structural checks; visual pagination may vary by browser and still needs local review.
 
 ## Weapons and talent effects
 
 On Equipment, choose **M** (Melee), **R** (Ranged) or **S** (Blackpowder). The selected letter highlights; Overview and printouts show that selection under **Type**, with attack success under **%**. Existing weapons default to M. Purchased ranks, supported ancestral attack bonuses, talismans and Peril feed the percentage.
 
-Enter the weapon's base Damage formula. Automatic talent bonuses appear in the adjusted formula without changing the saved input. Hover damage for its breakdown. Melee and Ranged attack traits add their +1 Damage only to the matching weapon type. Forged in Battle uses related skill ranks, Iron Giant adds 1D6 to every type, and Calloused Body uses the higher final CB or BB for Melee damage references. Warg-blooded does not grant Agility Bonus.
+Select **D** (Damage) or **P** (Peril), then enter the weapon's base formula. The selected output type receives applicable talent bonuses. Automatic talent bonuses appear in the adjusted formula without changing the saved input. Hover damage for its breakdown. Melee and Ranged attack traits add their +1 Damage only to the matching weapon type. Forged in Battle uses related skill ranks, Iron Giant adds 1D6 to every type, and Calloused Body uses the higher final CB or BB for Melee damage references. Warg-blooded does not grant Agility Bonus.
 
-Purchased professional **Stand & Deliver** uses Persuasion for M attacks when higher than Melee. Equipment suggests a beneficial [FB] replacement for [AB] or [CB]; **Use [FB]** applies the chosen edit. **Battle Frenzy** adds 1D6 to M damage while Seriously Wounded, Grievously Wounded or Dying, stacking with Iron Giant. **The End Is Nigh** keeps +3 Damage Threshold and disables restoring the Damage Condition Track to Alive while purchased.
+Purchased professional **Stand & Deliver** uses Persuasion for M attacks when its chance after applicable Peril penalties is higher than Melee. Equipment suggests a beneficial [FB] replacement for [AB] or [CB]; **Use [FB]** applies the chosen edit. **Battle Frenzy** adds 1D6 to M damage while Seriously Wounded, Grievously Wounded or Dying, stacking with Iron Giant. **The End Is Nigh** keeps +3 Damage Threshold and disables restoring the Damage Condition Track to Alive while purchased.
+
+Purchased professional **Betwixt Two Worlds** automatically uses Occultism when its effective attack chance is higher and adds Elemental to equipped weapons. **Raise My Shield** adds Protective to equipped shields and bucklers unless they already have it. Added qualities appear in Equipment hints, Overview and print while leaving entered qualities unchanged.
+
+Professional **Salt Of The Earth** adds +3 Peril Threshold and +1 Damage Threshold. **Sturdy Build** ignores Peril penalties for Brawn-based skills; **Wharf Rat** does so for Agility-based skills. Other supported professional exemptions apply only to their named skills, at every Peril stage, including Exhausted. The in-app talent guide lists all supported names and effects. Weapon attack substitutions compare chances after the applicable penalties.
+
+General **Holdout** allows up to three Concealed weapons to occupy free Small Objects slots; normally one can do so. Reserved slots display `concealed weapon [name]`. **Two-weapon Fighting** adds +2 Damage or Peril when exactly two qualifying weapons are equipped. General **Hard To Kill** adds +3 to both thresholds while Dying or Exhausted, and **Indifference** prevents Stressed.
 
 Ancestral **Seal Skin** adds +1 to every Damage Threshold. **Clay Construct** ignores the -5% and -10% Peril skill penalties; -15% and Exhausted apply normally. **Saltborne** uses +3 or the combined eligible Peril bonus from other talents, whichever is higher, while equipment and situational modifiers still apply.
 
@@ -49,11 +58,17 @@ Ancestral **Seal Skin** adds +1 to every Damage Threshold. **Clay Construct** ig
 
 ## Notes and Bag Of Curiosities
 
-**Notes**, above Condition Trackers, saves a separate notes field for each character. Purchased professional **Bag Of Curiosities** enables 18 supply rows there: rows 1-6 share names and ratings with Equipment, and rows 7-18 are additional entries on Notes. Disabling the talent retains entries and makes the section read-only. Notes and all supply entries are included in character JSON and full backups, and character locks protect editing.
+**Notes**, above Condition Trackers, contains separate Backstory and Notes fields for each character. Backstory can be folded, and the app remembers that preference. Purchased professional **Bag Of Curiosities** expands Supplies on **Equipment** to 18 editable rows and displays the same entries on **Overview**. The first six remain the standard supplies. Disabling the talent retains the additional entries. Backstory, Notes and supplies are included in character JSON and full backups, and character locks protect editing.
+
+## Shared Library
+
+The Library stores reusable Spells, Rituals, Talents and Professions across characters. Select Core or create a named custom library, then add entries there. Use **Save & Lock** to protect a new entry, or **Lock Library** to protect a whole selected library. Locked entries can still be exported and added to characters. **Export Library** downloads timestamped JSON for the selected library.
+
+Search shows matching entries out of the total in the selected library and category. Collapsed talent rows show Professional, General or Ancestral Talent. Supplied Core catalogs import once; existing names and custom variations are preserved. **Add to Character** copies an entry into an empty compatible slot without marking it Purchased. Advancement also offers **+** to choose from Library and **−** to clear a row. A profession template can be used at any tier and leaves the player’s ancestral talent choice intact.
 
 ## Development
 
-Edit `index.html`, `app.js`, `style.css`, and `schema.js`. Rebuild the single-file edition with Python 3:
+Edit `index.html`, `app.js`, `style.css`, `schema.js`, and the bundled `*-talents.js` catalogs. Rebuild the single-file edition with Python 3:
 
 ```sh
 python package_app.py
@@ -65,7 +80,7 @@ Run the checks with Node.js:
 node run-tests.cjs
 ```
 
-The app itself has no runtime dependencies. Python and Node.js are needed only for development.
+The suite currently contains 55 test files. The app itself has no runtime dependencies. Python and Node.js are needed only for development.
 
 Peril, Damage and Horror stages are selected directly on Overview. Personal contains Scars, Corruption and Malignancies; Equipment contains weapons, supplies, silver and six object/penalty rows. The Condition Trackers tab manages Affliction and Injury recovery progress.
 
@@ -73,7 +88,7 @@ Use the icon at the top-right of the side menu to hide it; the top-left icon res
 
 ## Full-library backup
 
-In Gallery, choose **Export full backup** to download `Zweihander - Full Backup - YYYY-MM-DD_HH-mm-ss.json`. It contains every character and its embedded portrait, gallery data, campaigns, assignments, lock states and the active character ID. Images are included as data URLs; no separate image folder is needed.
+In Gallery, choose **Export full backup** to download `Zweihander - Full Backup - YYYY-MM-DD_HH-mm-ss.json`. It contains every character and its embedded portrait, gallery data, campaigns, assignments, character lock states, the active character ID, shared Library entries, named libraries and their lock states. Images are included as data URLs; no separate image folder is needed.
 
 Use **Restore backup** in Gallery to load this format (up to 50 MB). Restore validates the complete file, asks for confirmation, and adds its characters alongside the existing library. Character IDs are remapped to avoid collisions, matching campaign names are reused, and existing characters—including locked characters—are not overwritten. Importing the same backup repeatedly adds additional copies of its characters. Keep the downloaded backup independently of browser storage.
 

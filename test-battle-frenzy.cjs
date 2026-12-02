@@ -30,7 +30,7 @@ const change=value=>{for(const fn of el('overview').listeners.change)fn({target:
 change('seriously');assert(el('overview').innerHTML.includes('1D6+[CB] + 1D6 Damage'));
 el('print-current-state').checked=true;assert(ctx.printMarkup().includes('1D6+[CB] + 1D6 Damage'));
 change('moderately');assert(!ctx.overviewWeaponsTable(ctx.calculate(vm.runInContext('current.values',ctx))).includes(' + 1D6 Damage'));
-vm.runInContext("current.values.damage_condition_track='dying';tab='Equipment';render();",ctx);assert(el('editor').innerHTML.includes('Battle Frenzy: +1D6'));
+vm.runInContext("current.values.damage_condition_track='dying';tab='Equipment';render();",ctx);assert(el('overview').innerHTML.includes('Battle Frenzy: +1D6'));assert(!el('editor').innerHTML.includes('weapon-damage-result'));
 assert.equal(ctx.createLibraryBackup().characters[0].values.weapon_damage_1,'1D6+[CB] Damage');
 assert(ctx.helpLayout().includes('Battle Frenzy'));assert(ctx.talentGuide().includes('Battle Frenzy'));
 console.log('Passed: Battle Frenzy purchase/type/stage gating, recovery, Iron Giant stacking, Stand & Deliver, signed modifiers, breakdowns, live Overview and print.');

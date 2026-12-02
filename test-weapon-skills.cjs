@@ -15,10 +15,12 @@ const withTalent=ctx.calculate({...values,profession_basic_toggle_9:true,profess
 assert.equal(withTalent.weapons[1].success,60);assert.equal(withTalent.weapons[2].success,40);
 ctx.fixture=values;vm.runInContext("current.values={...current.values,...fixture};tab='Equipment';render();",ctx);
 assert.equal((el('editor').innerHTML.match(/class="weapon-skill-picker"/g)||[]).length,6);
-assert(el('editor').innerHTML.includes('id="weapon-success-2"'));
+assert(!el('editor').innerHTML.includes('id="weapon-success-'));
+assert(!el('editor').innerHTML.includes('<th>%</th>'));
 for(const handler of el('editor').listeners.input)handler({target:{dataset:{key:'weapon_skill_1'},type:'radio',value:'R'}});
-assert(el('weapon-success-1').innerHTML.includes('55%'));
-assert(el('weapon-success-1').innerHTML.includes('45%'));
+assert.equal(vm.runInContext('calculate(current.values).weapons[0].success',ctx),55);
+assert.equal(vm.runInContext('calculate(current.values).weapons[0].current',ctx),45);
+assert(el('overview').innerHTML.includes('→ 45%'));
 assert.equal(JSON.parse(saved.get('zweihander-forge-v1'))[0].values.weapon_skill_1,'R');
 for(const handler of el('editor').listeners.input)handler({target:{dataset:{key:'weapon_skill_1'},type:'radio',value:'S'}});
 assert(el('overview').innerHTML.includes('<span title="Blackpowder">S</span>'));

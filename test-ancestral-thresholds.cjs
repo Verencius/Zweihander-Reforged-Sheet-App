@@ -28,11 +28,11 @@ v=trait('Saltborne');assert.equal(calc(v).peril.total,9);assert.equal(calc(v).pe
 assert.equal(calc({...v,profession_basic_toggle_9:false}).peril.total,6);
 v={...v,weapon_active_1:true,weapon_qualities_1:'Hardened',peril_situational:2,willpower_bonus_custom:2};assert.equal(calc(v).peril.total,14,'Equipment, situational and attribute bonuses remain');
 v=trait('Saltborne, Broad-bellied');assert.equal(calc(v).peril.total,9,'Saltborne replaces one +2 talent bonus');
-v={...trait('Saltborne'),profession_basic_toggle_16:true,profession_basic_talent_1:'Salt of the Earth'};
+v={...trait('Saltborne'),profession_basic_toggle_8:true,profession_basic_profession_talent:'Salt of the Earth'};
 assert.equal(calc(v).peril.total,9,'Two +3 talents do not stack');assert.equal(calc(v).damage.total,4,'Other talents retain their Damage Threshold effect');
 v=trait('Saltborne, Broad-bellied, Servant of the Steward');assert.equal(calc(v).peril.total,10,'Use the larger combined alternative');assert.equal(calc(v).peril.saltborneUsed,false);
 v.starving=true;assert.equal(calc(v).peril.total,9,'Compare again when a conditional talent stops applying');
-v={...trait('Saltborne, Broad-bellied, Servant of the Steward, Ironclad'),armor_name:'Leather',profession_basic_toggle_16:true,profession_basic_talent_1:'Salt of the Earth'};
+v={...trait('Saltborne, Broad-bellied, Servant of the Steward, Ironclad'),armor_name:'Leather',profession_basic_toggle_8:true,profession_basic_profession_talent:'Salt of the Earth'};
 assert.equal(calc(v).peril.total,15,'Saltborne does not add on top of +9 from other eligible talents');
 const withoutSaltborne={...v,profession_basic_ancestral_talent:'Broad-bellied, Servant of the Steward, Ironclad'};assert.equal(calc(withoutSaltborne).peril.total,15,'Existing talent stacking remains unchanged');
 ctx.fixture={...trait('Clay Construct, Seal Skin, Saltborne'),peril_condition_track:'minus10',weapon_name_1:'Sword'};
