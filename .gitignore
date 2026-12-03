@@ -4,6 +4,7 @@
 !package-lock.json
 !version.json
 !database-schema.json
+!spell-name-normalization.json
 *.pdf
 *.png
 *.jpg

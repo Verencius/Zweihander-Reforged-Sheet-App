@@ -24,6 +24,7 @@ s=s.replace('<script src="vargr-talents.js"></script>','<script>'+ (p/'vargr-tal
 s=s.replace('<script src="woodwose-talents.js"></script>','<script>'+ (p/'woodwose-talents.js').read_text(encoding='utf-8-sig')+'</script>')
 s=s.replace('<script src="hitter-talents.js"></script>','<script>'+ (p/'hitter-talents.js').read_text(encoding='utf-8-sig')+'</script>')
 s=s.replace('<script src="professional-talents.js"></script>','<script>'+ (p/'professional-talents.js').read_text(encoding='utf-8-sig')+'</script>')
+s=s.replace('<script src="spell-cards.js"></script>','<script>'+ (p/'spell-cards.js').read_text(encoding='utf-8-sig')+'</script>')
 (p/'Character Forge.html').write_text(s,encoding='utf-8')
 print('Built self-contained Character Forge.html')
 

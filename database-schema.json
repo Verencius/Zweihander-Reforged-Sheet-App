@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/Verencius/Zweihander-Reforged-Sheet-App/main/database-schema.json",
-  "title": "Zweihander Reforged shared Library database, schema 1",
+  "title": "Zweihander Reforged shared Library database, schema 2",
   "type": "object",
   "required": [
     "format",
@@ -58,6 +58,13 @@
           }
         ]
       }
+    },
+    "libraryMetadata": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "$ref": "#/$defs/libraryMetadata"
+      }
     }
   },
   "$defs": {
@@ -72,7 +79,7 @@
           "const": "zweihander-reforged"
         },
         "schemaVersion": {
-          "const": 1
+          "const": 2
         },
         "catalogVersion": {
           "type": "string",
@@ -146,6 +153,7 @@
                 "Self",
                 "Close",
                 "CloseNear",
+                "NearFar",
                 "CloseNearFar"
               ]
             },
@@ -218,6 +226,9 @@
               "type": "string"
             },
             "material": {
+              "type": "string"
+            },
+            "conditions": {
               "type": "string"
             },
             "effect": {
@@ -642,6 +653,33 @@
               "type": "string"
             }
           }
+        }
+      }
+    },
+    "libraryMetadata": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "author": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "version": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "updatedAt": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "ISO 8601 UTC timestamp or catalog release date (YYYY-MM-DD); empty when unknown."
         }
       }
     }

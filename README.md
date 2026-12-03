@@ -1,6 +1,6 @@
 # Zweihänder Reforged Character Forge
 
-An offline character sheet builder based on the accompanying World Anvil templates. Current app version: **1.2.1** (2026-12-03).
+An offline character sheet builder based on the accompanying World Anvil templates. Current app version: **1.3.0** (2026-12-03).
 
 ## Start
 
@@ -9,6 +9,8 @@ Download **Character Forge.html** and open it in a modern browser. This single f
 ## Features
 
 - Editable identity, equipment, magic, advancement and condition tracks.
+- A bundled Core catalog of all 248 spells from the supplied v1.2 Core Rulebook, PDF pages 308–369 (printed pages 303–364), superseding the older spell cards. The one-time import replaces same-name Core spell values with the rulebook wording and consolidates Core duplicates, preserving IDs and locks; custom libraries and character copies remain intact. Lay On Hands uses Close and Near/Far is a supported range.
+- Unlimited spell and ritual name lists with Library additions, expandable details, removal and independent saved list locks. Duplicate spell names on a character are blocked, including manual renames and additions from another library. Existing Addle-Coved, Shadow Slip and Imposter records are copied into Core on load.
 - Affliction and Injury day trackers with synchronized Overview summaries and one-page note printing.
 - Live attribute, skill, threshold, armor, carrying-limit and initiative calculations.
 - A 256 × 256 portrait token, with automatic center crop and resizing.
@@ -19,10 +21,13 @@ Download **Character Forge.html** and open it in a modern browser. This single f
 - A collapsible side menu and a Settings tab for choosing the Overview's Peril Threshold position.
 - Weapon Type choices (M / R / S), calculated attack success and automatic talent damage modifiers.
 - Per-character Backstory and Notes, with a remembered Backstory fold state and optional notes-only printing.
+- A loaded-library list with remembered expanded/collapsed state, authors, versions and timestamps; custom details can be edited and are included in Library exports and full backups. Core is authored by Zweihander Reforged.
 - A shared Library for Spells, Rituals, Talents and Professions, with named custom libraries, entry and library locks, search counts, JSON export and bundled Core talents.
 - Library imports and clear controls on Advancement; profession names use the highest tier with a filled name and purchased Professional Talent.
 - The talent-enabled Bag Of Curiosities with 18 supplies, edited on Equipment and displayed on Overview.
-- A4 character printing with two core pages, an optional Advancement sheet, recorded magic, and an optional tracker notes page.
+- A4 character printing with two core pages, an optional Advancement sheet, recorded magic across as many sheets as needed (four entries per sheet in one combined layout, with spells before rituals), and an optional tracker notes page.
+
+Purchased Professional **Wrestling Style (Sadistic)** adds +3% to all skills per Damage Condition Track step below Alive during fight scenes (+3% through +15%). An active Injury tracker doubles the rate to +6% per step (+6% through +30%); completed or removed Injuries stop doubling it. Add a tracker with Condition set to Injury. Multiple Injuries or repeated talent purchases do not stack the rate. Peril penalties still apply normally. The bonus appears in skill breakdowns and weapon attack success, and prints only when Export current state is checked.
 
 ## Saving your characters
 
@@ -68,7 +73,7 @@ Search shows matching entries out of the total in the selected library and categ
 
 ## Database compatibility
 
-App releases, database schema versions and bundled catalog versions are independent. This release uses database schema **1** and catalog **2026.12.03.1**. About displays both. Local saves, character JSON, shared Library exports, full backups and `version.json` include metadata with the shared `zweihander-reforged` database identifier. Legacy unversioned data is migrated without changing the saved fields. Newer unsupported schemas are rejected before writes.
+App releases, database schema versions and bundled catalog versions are independent. This release uses database schema **2** and catalog **2026.12.03.3**. About displays both. Local saves, character JSON, shared Library exports, full backups and `version.json` include metadata with the shared `zweihander-reforged` database identifier. Legacy unversioned data is migrated without changing the saved fields. Newer unsupported schemas are rejected before writes.
 
 The [shared database contract](DATABASE.md) and [Library JSON schema](database-schema.json) define the exchange format for future GM Companion integration. This release establishes compatibility metadata; it does not yet synchronize the two apps. Existing storage keys and export envelope formats remain compatible.
 
@@ -87,7 +92,7 @@ Run the checks with Node.js:
 node run-tests.cjs
 ```
 
-The suite currently contains 57 test files. The app itself has no runtime dependencies. Python and Node.js are needed only for development.
+The suite currently contains 64 test files. The app itself has no runtime dependencies. Python and Node.js are needed only for development.
 
 Peril, Damage and Horror stages are selected directly on Overview. Personal contains Scars, Corruption and Malignancies; Equipment contains weapons, supplies, silver and six object/penalty rows. The Condition Trackers tab manages Affliction and Injury recovery progress.
 
@@ -112,3 +117,9 @@ Use **Add tracker** on Condition Trackers or **Add Affliction / Injury** beside 
 Tracker summaries update automatically beneath Attributes and Skills. Manual notes remain separate and start two lines tall, with vertical resizing. Trackers are included in character JSON and full backups; character locks protect them from edits and removal.
 
 **Print all notes** prints every tracker together on one A4 page. Up to six notes retain their 3 × 3-inch size; larger sets scale down together. Notes record progress without automatically advancing days or applying penalties.
+
+Printed magic has no outer heading or panel border. Each magic page uses a fixed 2×2 grid. The browser measures each entry at print width: short entries fill one slot, and longer entries fill two vertically stacked slots (one full-height column). Additional entries continue onto further pages in spell-first order, with at most four entries per page.
+
+Schema 1 saves remain readable. Schema 2 extends Library fields and spell ranges; older apps reject the newer format before writing. Core spell source provenance is recorded in `spell-cards.js`. Optional development script `import_spell_cards.py` uses pypdf and the audited `spell-name-normalization.json` to regenerate the catalog from the v1.2 Core Rulebook. Rule words and punctuation are retained; repeated whitespace and PDF font-spacing artifacts are repaired, and wrapped lexical hyphens are joined. Lay On Hands retains the approved Close distance because the book omits it.
+
+Purchased Professional **Hitter Type (Lead-off)** shows a saved, non-negative whole-number hit tracker on Overview immediately left of MAX weapons while a Basebrawl Mace is equipped. Each hit adds +3% only to active Basebrawl Mace attacks using the selected M/R/S combat skill; other weapons and general skill totals do not benefit. Higher Persuasion or Occultism substitutions compare against that boosted combat skill without receiving the bonus themselves. Reset returns the tracker to zero. Unequipping the mace hides the tracker and suspends the bonus while retaining the count. Character locks protect editing and reset; printing includes the bonus only with Export current state checked.
