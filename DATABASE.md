@@ -4,7 +4,7 @@ Character Forge and the future Zweihander Reforged GM Companion can exchange dat
 
 ## Independent versions
 
-- **App version:** the Character Forge release, currently 1.2.0.
+- **App version:** the Character Forge release, currently 1.2.1.
 - **Database schema:** integer `1`. This governs data compatibility and migrations, independently of app releases.
 - **Bundled catalog version:** `2026.12.03.1`. This identifies the seed catalog packaged with the writing app, not an exact checksum or revision of a user's edited libraries. A different catalog version does not make an otherwise supported schema incompatible.
 
@@ -51,5 +51,7 @@ Malformed metadata, another database identifier, or a schema newer than the read
 ## Browser storage
 
 `zweihander-reforged-database-version` stores the metadata object. Existing `zweihander-forge-*` storage keys and payloads are retained for compatibility. Storage-key suffixes are historical names and are not the database schema version. Display preferences remain app-specific.
+
+`zweihander-forge-active-character-id` stores Character Forge's last selected character ID as an app-specific preference. Startup restores it when the character exists, otherwise selecting the first saved character or creating a blank character if none remain. It does not change the shared schema or character payloads; full backups retain their existing `activeCharacterId` field.
 
 Browser storage is origin-scoped; standalone `file:` pages must not assume that another file can read the same storage. A future shared storage service or explicit import/export integration is required for live sharing. The schema contract provides a common exchange format, not a concurrency or synchronization protocol.

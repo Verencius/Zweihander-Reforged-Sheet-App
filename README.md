@@ -1,6 +1,6 @@
 # Zweihänder Reforged Character Forge
 
-An offline character sheet builder based on the accompanying World Anvil templates. Current app version: **1.2.0** (2026-12-03).
+An offline character sheet builder based on the accompanying World Anvil templates. Current app version: **1.2.1** (2026-12-03).
 
 ## Start
 
@@ -26,7 +26,7 @@ Download **Character Forge.html** and open it in a modern browser. This single f
 
 ## Saving your characters
 
-Characters and campaign assignments are stored in this browser on this device. Export JSON backups before moving the app, clearing browser data or changing browsers. Character exports include the portrait, lock state and campaign name. Character data is not bundled into this repository.
+Characters and campaign assignments are stored in this browser on this device. Forge reopens the last selected character after refresh or restart. If that character is missing, Forge opens the first saved character, or a blank character if none remain. Export JSON backups before moving the app, clearing browser data or changing browsers. Character exports include the portrait, lock state and campaign name. Character data is not bundled into this repository.
 
 ## Calculations
 
@@ -87,7 +87,7 @@ Run the checks with Node.js:
 node run-tests.cjs
 ```
 
-The suite currently contains 56 test files. The app itself has no runtime dependencies. Python and Node.js are needed only for development.
+The suite currently contains 57 test files. The app itself has no runtime dependencies. Python and Node.js are needed only for development.
 
 Peril, Damage and Horror stages are selected directly on Overview. Personal contains Scars, Corruption and Malignancies; Equipment contains weapons, supplies, silver and six object/penalty rows. The Condition Trackers tab manages Affliction and Injury recovery progress.
 
