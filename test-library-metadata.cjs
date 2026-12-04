@@ -7,7 +7,7 @@ function load(saved=new Map()){
 }
 const legacy=new Map([['zweihander-forge-library-names-v1','["Core","Old Homebrew"]']]);
 let app=load(legacy),core=app.records().find(r=>r.name==='Core');
-assert.equal(core.author,'Zweihander Reforged');assert.equal(core.version,vm.runInContext('DATABASE.catalogVersion',app.ctx));assert.equal(core.updatedAt,'2026-12-03');
+assert.equal(core.author,'Zweihander Reforged');assert.equal(core.version,vm.runInContext('DATABASE.catalogVersion',app.ctx));assert.equal(core.updatedAt,'2026-12-04');
 assert.deepEqual(app.records().find(r=>r.name==='Old Homebrew'),{name:'Old Homebrew',author:'',version:'',updatedAt:''});
 assert(app.ctx.loadedLibrariesLayout().includes('Not recorded'));assert(app.ctx.loadedLibrariesLayout().includes('Old Homebrew'));
 assert.equal(app.ctx.saveLibraryMetadata('Core','Someone else','99'),false);

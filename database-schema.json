@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/Verencius/Zweihander-Reforged-Sheet-App/main/database-schema.json",
-  "title": "Zweihander Reforged shared Library database, schema 2",
+  "title": "Zweihander Reforged shared Library database, schema 5",
   "type": "object",
   "required": [
     "format",
@@ -55,6 +55,12 @@
           },
           {
             "$ref": "#/$defs/profession"
+          },
+          {
+            "$ref": "#/$defs/affliction"
+          },
+          {
+            "$ref": "#/$defs/injury"
           }
         ]
       }
@@ -79,7 +85,7 @@
           "const": "zweihander-reforged"
         },
         "schemaVersion": {
-          "const": 2
+          "const": 5
         },
         "catalogVersion": {
           "type": "string",
@@ -650,6 +656,116 @@
               "type": "string"
             },
             "talent_3_ref": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "affliction": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "library",
+        "locked",
+        "values"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "const": "affliction"
+        },
+        "library": {
+          "type": "string",
+          "minLength": 1
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "values": {
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "category": {
+              "type": "string",
+              "enum": [
+                "",
+                "physical",
+                "mental",
+                "spiritual"
+              ]
+            },
+            "duration": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "injury": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "library",
+        "locked",
+        "values"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "const": "injury"
+        },
+        "library": {
+          "type": "string",
+          "minLength": 1
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "values": {
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "category": {
+              "type": "string",
+              "enum": [
+                "",
+                "blunt",
+                "cut",
+                "fire"
+              ]
+            },
+            "duration": {
+              "type": "string"
+            },
+            "description": {
               "type": "string"
             }
           }
