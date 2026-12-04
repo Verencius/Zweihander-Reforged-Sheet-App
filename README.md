@@ -1,6 +1,6 @@
 # Zweihänder Reforged Character Forge
 
-An offline character sheet builder based on the accompanying World Anvil templates. Current app version: **1.4.0** (2026-12-04).
+An offline character sheet builder based on the accompanying World Anvil templates. Current app version: **1.5.0** (2026-12-04).
 
 ## Start
 
@@ -13,7 +13,7 @@ Download **Character Forge.html** and open it in a modern browser. This single f
 - Unlimited spell and ritual name lists with Library additions, expandable details, removal and independent saved list locks. Duplicate spell names on a character are blocked, including manual renames and additions from another library. Existing Addle-Coved, Shadow Slip and Imposter records are copied into Core on load.
 - Affliction and Injury day trackers with synchronized Overview summaries and one-page note printing.
 - Live attribute, skill, threshold, armor, carrying-limit and initiative calculations.
-- A 256 × 256 portrait token, with automatic center crop and resizing.
+- Portrait tokens with automatic center crop and a remembered 256 × 256 or 512 × 512 upload resolution in Settings.
 - Gallery cards with profession, ancestry, gender and total RP.
 - Campaign tabs with dropdown and drag-and-drop character assignment.
 - Character locking that prevents editing and deletion until explicitly unlocked.
@@ -174,3 +174,8 @@ Cut severe Injuries apply −30 percentage points to their specified primary att
 Martyr’s Mercy uses Duration NONE and resolves without a duration prompt/roll or an active Injury tracker. Other Injuries remain intact. Database schema 4 supports NONE; schemas 1–3 migrate automatically without changing saved payloads. Core catalog version is `2026.12.04.4`.
 
 Injury and Affliction trackers support up to **39 days**, including Library formulas, manual durations, progress boxes and printed notes. Existing trackers retain their saved duration. Database schema 5 protects longer durations from truncation by older apps.
+
+
+## Trying 512 × 512 portraits
+
+In **Settings → Portraits**, choose **512 × 512 (Higher detail)**, then open **Personal → Replace image** and upload the original image. The setting is remembered in this browser and applies only to new uploads. The default remains 256 × 256. Existing portraits stay unchanged until replaced, and switching the setting does not restore detail previously discarded at 256. Both resolutions retain the same display and print layout. Character exports and full backups keep the saved portrait pixels; 512 images generally take more storage.

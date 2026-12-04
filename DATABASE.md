@@ -4,7 +4,7 @@ Character Forge and the future Zweihander Reforged GM Companion can exchange dat
 
 ## Independent versions
 
-- **App version:** the Character Forge release, currently 1.4.0.
+- **App version:** the Character Forge release, currently 1.5.0.
 - **Database schema:** integer `5`. This governs data compatibility and migrations, independently of app releases.
 - **Bundled catalog version:** `2026.12.04.4`. This identifies the seed catalog packaged with the writing app, not an exact checksum or revision of a user's edited libraries. A different catalog version does not make an otherwise supported schema incompatible.
 
@@ -135,3 +135,8 @@ Cut and Fire conditional warning metadata follows the affected skill, with conte
 ## Schema 5: 39-day trackers
 
 The explicit `4 → 5` migration preserves saved payloads, character IDs, Library entries and locks. Injury and Affliction trackers now accept 1–39 days, including manual durations, Library day counts and dice formulas whose entire range fits those bounds. Progress clamps to the chosen duration. Completing day 39 ends the active effect just as completing shorter trackers does. Printed notes include all 39 boxes; existing durations are not extended or rerolled. Older apps reject schema 5 metadata before they can truncate the longer durations or reject their Library formulas. The bundled catalog content and its version are unchanged.
+
+
+## Portrait upload preference
+
+`zweihander-forge-portrait-resolution` is an app-specific browser preference: `256` (default) or `512`. It controls the PNG dimensions of future center-cropped portrait uploads, not existing images or display/print layout. Changing it does not rewrite a character’s saved portrait. Character JSON and full backups continue storing the same data-URL `portrait` string, retaining its pixels. The preference is not exported and does not change the shared schema.
