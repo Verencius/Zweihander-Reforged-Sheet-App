@@ -1,10 +1,10 @@
 {
-  "version": "1.5.0",
-  "date": "2026-12-04",
-  "sha256": "190141694060382d50c041d1614616b35bad68165a8745c45891952506e3ead4",
+  "version": "1.6.0",
+  "date": "2026-12-06",
+  "sha256": "ec5f7b342f78798e5dbb55f177eac574f2546f0c6d169f23aaf974e67143f8ef",
   "database": {
     "id": "zweihander-reforged",
-    "schemaVersion": 5,
+    "schemaVersion": 6,
     "catalogVersion": "2026.12.04.4"
   }
 }

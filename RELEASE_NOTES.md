@@ -1,18 +1,17 @@
-# Character Forge v1.5.0 — 2026-12-04
+# Character Forge v1.6.0 — 2026-12-06
 
 ## Changes
 
-- Added **Settings → Portraits → Portrait upload resolution**, with **256 × 256 (Standard)** and **512 × 512 (Higher detail)** options. The default remains 256; the selection is remembered in this browser.
-- New portrait uploads use the chosen PNG resolution with the same center crop and high-quality image smoothing. Upload guidance and processing status show the selected size. Each upload keeps the size chosen when it starts, even if Settings changes while the image is decoding.
-- Existing portraits retain their saved pixels until replaced. Higher-resolution portraits use the same screen and print layout and are preserved through character JSON, full backups and reloads. Character locks still protect portrait replacement.
-- Updated Help, README, database documentation and automated portrait checks. Shared database schema 5 and Core catalog 2026.12.04.4 are unchanged.
+- Replaced large Overview spell and ritual cards with compact, expandable lists. Spell summaries show **Principle: Petty Spell (Arcane Magic) · Thread: … · Materials: …** on one line; ritual summaries show Time to Conduct, Duration and Materials. Expand a row to read full details. Magic uses the same summaries above its editable fields.
+- Added per-character favorite stars for spells and rituals. Favorites always appear first, with all other entries still visible. The Favorites only checkbox has been removed; older saved filter values are ignored. Favorites follow their record when another entry is removed, and survive character JSON, full backups and reloads. Character and list locks protect favorite changes.
+- Added remembered spell sorting: alphabetical by default, Type / Principle (Petty, Lesser, Greater), or Wellspring. The selected sort applies separately within favorite and non-favorite groups; names break ties. Rituals sort alphabetically within each group. Sorting does not rewrite saved record indices.
+- Added **Remove Library** for unlocked custom libraries, with an inline confirmation showing its name and entry count. Individual entry locks and Core remain protected. Removal keeps character copies and other libraries; pending confirmations are rechecked if the target changes or becomes locked.
+- Updated Help, README, database documentation and automated checks. Database schema 6 declares favorite record metadata and migrates schemas 1–5 without rewriting saved payloads. Older apps reject schema 6 before writes so their earlier row-removal logic cannot assign a favorite to the wrong record. Core catalog version remains 2026.12.04.4.
 
-## Try higher-detail portraits
-
-Choose **512 × 512** in Settings, then open **Personal → Replace image** and upload the original image. Switching the setting alone does not resize an existing portrait or recover detail discarded in a previous 256-pixel upload. Higher-resolution PNGs generally increase character and backup storage.
+Printouts retain every spell followed by every ritual in the existing full-text grid and pagination, independently of screen sorting and favorites.
 
 ## Download and update
 
-Download **Character.Forge.html**. Export a full backup, close Forge, and replace the old HTML in the same folder. Reopen it in the same browser to retain saved characters and libraries.
+Download **Character.Forge.html**. Export a full backup, close Forge, and replace the old HTML in the same folder. Reopen it in the same browser to retain saved characters and libraries. After opening this version, use a schema-6-compatible build for these saves and backups.
 
-Validation: **70 test files passed**, including both portrait resolutions, crop coordinates, input limits, remembered settings, upload guards, stable layouts and export/backup preservation. The standalone HTML checksum is recorded in **version.json**; **database-schema.json** describes the shared Library format.
+Validation: **72 test files passed**, including favorites-first ordering, all sort modes, record shifts and backups, compact summaries, print preservation, custom-library removal and migration/compatibility guards. The standalone HTML checksum is recorded in **version.json**; **database-schema.json** describes the shared Library format.

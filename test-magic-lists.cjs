@@ -27,7 +27,7 @@ for(const kind of ['spell','ritual']){
  assert.equal(vm.runInContext(`current.values['${config.prefix}name_35']`,app.ctx),'Library '+kind);assert.equal(vm.runInContext(`current.values['${config.prefix}effect_35']`,app.ctx),'Saved effect');
  assert.equal(vm.runInContext(`current.values['${config.prefix}name_36']`,app.ctx),undefined);
 }
-vm.runInContext('render();',app.ctx);const html=app.el('editor').innerHTML;assert(html.includes('<summary><span id="magic-name-spell-1">spell 2</span></summary>'));assert(html.includes('35 spells'));assert(!html.includes('/ 20'));assert(!html.includes('/ 10'));
+vm.runInContext('render();',app.ctx);const html=app.el('editor').innerHTML;assert(html.includes('id="magic-name-spell-1">spell 2</span>'));assert(html.includes('magic-summary-field'));assert(html.includes('35 spells'));assert(!html.includes('/ 20'));assert(!html.includes('/ 10'));
 assert(app.ctx.magicReadOnly().includes('spell 35'));assert(app.ctx.magicReadOnly().includes('ritual 35'));assert(app.ctx.printMarkup().includes('Full text 35'));
 const pages=app.ctx.printMarkup().split('<section class="print-page">').slice(1);assert.equal(pages.length,20,'Seventy entries continue onto eighteen magic sheets');for(const page of pages.slice(2))assert((page.match(/class="magic-readonly-record"/g)||[]).length<=4);
 assert(app.ctx.toggleMagicListLock('spell'));assert.equal(app.ctx.openMagicLibrary('ritual'),true,'Spell and ritual locks are independent');

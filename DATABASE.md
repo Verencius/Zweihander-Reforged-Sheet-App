@@ -4,8 +4,8 @@ Character Forge and the future Zweihander Reforged GM Companion can exchange dat
 
 ## Independent versions
 
-- **App version:** the Character Forge release, currently 1.5.0.
-- **Database schema:** integer `5`. This governs data compatibility and migrations, independently of app releases.
+- **App version:** the Character Forge release, currently 1.6.0.
+- **Database schema:** integer `6`. This governs data compatibility and migrations, independently of app releases.
 - **Bundled catalog version:** `2026.12.04.4`. This identifies the seed catalog packaged with the writing app, not an exact checksum or revision of a user's edited libraries. A different catalog version does not make an otherwise supported schema incompatible.
 
 Saved database metadata and exported JSON contain:
@@ -14,7 +14,7 @@ Saved database metadata and exported JSON contain:
 {
   "database": {
     "id": "zweihander-reforged",
-    "schemaVersion": 5,
+    "schemaVersion": 6,
     "catalogVersion": "2026.12.04.4"
   }
 }
@@ -140,3 +140,12 @@ The explicit `4 → 5` migration preserves saved payloads, character IDs, Librar
 ## Portrait upload preference
 
 `zweihander-forge-portrait-resolution` is an app-specific browser preference: `256` (default) or `512`. It controls the PNG dimensions of future center-cropped portrait uploads, not existing images or display/print layout. Changing it does not rewrite a character’s saved portrait. Character JSON and full backups continue storing the same data-URL `portrait` string, retaining its pixels. The preference is not exported and does not change the shared schema.
+
+
+## Magic favorites and view preferences
+
+Optional boolean character fields `magic_favorite_<index>` and `ritual_favorite_<index>` mark a saved spell or ritual as a favorite. Missing or false means not favorited. These fields use the existing flat character extension format and travel in character JSON and full backups. They move with their record when a preceding entry is removed; screen sorting never reindexes saved fields. They do not add fields to shared Library entries. Schema 6 declares this record metadata, with an explicit 5 → 6 migration preserving existing payloads. Older readers reject schema 6 before writes, preventing their earlier row-removal logic from attaching a favorite to a different record.
+
+`zweihander-forge-magic-view-v1` is an app-specific browser preference containing separate `spell` and `ritual` objects with `sort`. Spell sort values are `name`, `principle` and `wellspring`; rituals use `name`. Favorites are always grouped first, with the selected sort applied inside each group. All entries remain visible; legacy `favoritesOnly` values are ignored. Defaults are alphabetical. Invalid stored settings fall back to defaults. These preferences affect only screen lists, not printed magic contents/order, and are not exported. Expansion state is transient and scoped to character/kind/slot.
+
+Removing an unlocked custom library requires an inline confirmation and rechecks the target contents and locks. Individually locked entries block removal; Core cannot be removed because it is the built-in default. Successful removal drops the selected entries, name and metadata while preserving character copies and other libraries. Cross-library profession templates retain their saved talent descriptions and references; a missing referenced entry does not silently resolve to a different same-name talent. Export or restore remains the existing explicit backup workflow.

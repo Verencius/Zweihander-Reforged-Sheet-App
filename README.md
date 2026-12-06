@@ -1,6 +1,6 @@
 # Zweihänder Reforged Character Forge
 
-An offline character sheet builder based on the accompanying World Anvil templates. Current app version: **1.5.0** (2026-12-04).
+An offline character sheet builder based on the accompanying World Anvil templates. Current app version: **1.6.0** (2026-12-06).
 
 ## Start
 
@@ -73,7 +73,7 @@ Search shows matching entries out of the total in the selected library and categ
 
 ## Database compatibility
 
-App releases, database schema versions and bundled catalog versions are independent. This release uses database schema **5** and catalog **2026.12.04.4**. About displays both. Local saves, character JSON, shared Library exports, full backups and `version.json` include metadata with the shared `zweihander-reforged` database identifier. Legacy unversioned data is migrated without changing the saved fields. Newer unsupported schemas are rejected before writes.
+App releases, database schema versions and bundled catalog versions are independent. This build uses database schema **6** and catalog **2026.12.04.4**. About displays both. Local saves, character JSON, shared Library exports, full backups and `version.json` include metadata with the shared `zweihander-reforged` database identifier. Legacy unversioned data is migrated without changing the saved fields. Newer unsupported schemas are rejected before writes.
 
 The [shared database contract](DATABASE.md) and [Library JSON schema](database-schema.json) define the exchange format for future GM Companion integration. This release establishes compatibility metadata; it does not yet synchronize the two apps. Existing storage keys and export envelope formats remain compatible.
 
@@ -92,7 +92,7 @@ Run the checks with Node.js:
 node run-tests.cjs
 ```
 
-The suite currently contains 70 test files. The app itself has no runtime dependencies. Python and Node.js are needed only for development.
+The suite currently contains 72 test files. The app itself has no runtime dependencies. Python and Node.js are needed only for development.
 
 Peril, Damage and Horror stages are selected directly on Overview. Personal contains Scars, Corruption and Malignancies; Equipment contains weapons, supplies, silver and six object/penalty rows. The Condition Trackers tab manages Affliction and Injury recovery progress.
 
@@ -179,3 +179,16 @@ Injury and Affliction trackers support up to **39 days**, including Library form
 ## Trying 512 × 512 portraits
 
 In **Settings → Portraits**, choose **512 × 512 (Higher detail)**, then open **Personal → Replace image** and upload the original image. The setting is remembered in this browser and applies only to new uploads. The default remains 256 × 256. Existing portraits stay unchanged until replaced, and switching the setting does not restore detail previously discarded at 256. Both resolutions retain the same display and print layout. Character exports and full backups keep the saved portrait pixels; 512 images generally take more storage.
+
+
+## Compact magic lists and favorites
+
+Overview and Magic show compact, expandable spell and ritual rows. Spells show Principle, Wellspring, Thread and Materials; rituals show Time to Conduct, Duration and Materials. Expand to read full descriptions or edit on Magic. Stars mark per-character favorites, which always appear first while all other entries remain visible. Character and list locks protect favorite changes. Favorites are saved with character JSON and full backups and follow the correct entry when another record is removed.
+
+Spells sort alphabetically by default. **Type / Principle** orders Petty, Lesser and Greater spells; **Wellspring** groups by wellspring, with alphabetical names breaking ties. The selected order applies separately within the favorite and non-favorite groups. Rituals sort alphabetically within each group. Sort preferences are remembered in this browser and shared between Overview and Magic. Older saved favorites-only filters are ignored. Sorting only changes screen display: full-text printouts still include all spells before all rituals, retaining the existing grid and pagination.
+
+## Removing a custom library
+
+Select an unlocked custom library, unlock any individually locked entries, and choose **Remove Library**. The inline confirmation identifies its name and entry count. Confirm to remove the library, entries and metadata from this browser, or Cancel. Character copies and other libraries are preserved. Export Library first to keep a copy. Core remains the built-in default library. A pending removal is blocked if the target changes or becomes locked before confirmation.
+
+Database schema 6 declares per-character magic favorites. Existing schemas 1–5 migrate without changing saved payloads; older readers reject schema 6 before writes so their earlier row-removal logic cannot misassign a favorite.

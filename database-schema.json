@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/Verencius/Zweihander-Reforged-Sheet-App/main/database-schema.json",
-  "title": "Zweihander Reforged shared Library database, schema 5",
+  "title": "Zweihander Reforged shared Library database, schema 6",
   "type": "object",
   "required": [
     "format",
@@ -85,7 +85,7 @@
           "const": "zweihander-reforged"
         },
         "schemaVersion": {
-          "const": 5
+          "const": 6
         },
         "catalogVersion": {
           "type": "string",

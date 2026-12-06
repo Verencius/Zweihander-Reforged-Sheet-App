@@ -1206,3 +1206,30 @@ body.notes-only-printing #print-root .print-character-notes{break-before:auto;pa
 .magic-section-heading{flex-wrap:wrap}
 .magic-section-heading button{white-space:nowrap}
 .reference-result-count{align-self:end;padding:8px 0;font-size:12px;color:var(--muted);white-space:nowrap}
+
+/* Compact screen magic lists. Print cards retain their existing full-text grid. */
+.magic-view-controls{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:6px 12px;border-bottom:1px solid var(--line);font-size:12px}
+.magic-view-controls>label{display:flex;align-items:center;gap:6px;margin:0;font-weight:400}
+.magic-view-controls select{width:auto;margin:0;padding:4px 6px;font-size:12px}
+.magic-list-entry{grid-template-columns:26px minmax(0,1fr) auto;gap:8px}
+.magic-overview-entry{display:grid;grid-template-columns:26px minmax(0,1fr);align-items:start;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line)}
+.magic-overview-entry:last-child{border-bottom:0}
+.magic-overview-entry>details{min-width:0}
+.magic-list-entry summary,.magic-overview-entry summary{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,3fr);align-items:start;gap:8px;cursor:pointer;padding:4px 0;font-weight:400;list-style:none}
+.magic-summary-name{font-weight:600;overflow-wrap:anywhere;color:var(--accent)}
+.magic-summary-name:before{content:'▸';display:inline-block;margin-right:6px}
+[open]>summary>.magic-summary-name:before{content:'▾'}
+.magic-summary-meta{display:flex;align-items:baseline;gap:12px;min-width:0;overflow-x:auto;white-space:nowrap;font-size:12px}
+.magic-summary-field{display:inline-flex;flex:0 0 auto;align-items:baseline;gap:4px;white-space:nowrap}
+.magic-summary-field+.magic-summary-field:before{content:'·';margin-right:4px;color:var(--muted)}
+.magic-summary-label{font-size:12px;text-transform:none;color:var(--muted);white-space:nowrap}
+.magic-list-entry>.magic-favorite,.magic-overview-entry>.magic-favorite{font-size:20px;line-height:1;padding:3px 1px;border:0;background:transparent;color:var(--accent);margin-top:0;min-width:24px}
+.magic-favorite[aria-pressed=true]{color:#98631b}
+.magic-overview-description{margin:8px 0 2px}
+.reference-library-removal{margin:10px 0;padding:12px;border-color:var(--accent)}
+.reference-library-removal h4{margin:0 0 8px}
+.reference-library-removal button{margin-right:6px}
+@media screen and (max-width:950px){.magic-list-entry summary,.magic-overview-entry summary{grid-template-columns:minmax(0,1fr)}}
+@media screen and (max-width:550px){.magic-list-entry{padding:7px;gap:5px}.magic-overview-entry{padding:7px;gap:5px}}
+
+.magic-list-entry summary::-webkit-details-marker,.magic-overview-entry summary::-webkit-details-marker{display:none}
