@@ -192,3 +192,7 @@ Spells sort alphabetically by default. **Type / Principle** orders Petty, Lesser
 Select an unlocked custom library, unlock any individually locked entries, and choose **Remove Library**. The inline confirmation identifies its name and entry count. Confirm to remove the library, entries and metadata from this browser, or Cancel. Character copies and other libraries are preserved. Export Library first to keep a copy. Core remains the built-in default library. A pending removal is blocked if the target changes or becomes locked before confirmation.
 
 Database schema 6 declares per-character magic favorites. Existing schemas 1–5 migrate without changing saved payloads; older readers reject schema 6 before writes so their earlier row-removal logic cannot misassign a favorite.
+
+## GM Companion
+
+The companion app is described in [GM-README.md](GM-README.md). Download its separate [GM Companion 1.0.0 release](https://github.com/Verencius/Zweihander-Reforged-Sheet-App/releases/tag/gm-v1.0.0). Character Forge remains a separate app.
