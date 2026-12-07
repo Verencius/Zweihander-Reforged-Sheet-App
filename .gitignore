@@ -13,3 +13,9 @@
 __pycache__/
 node_modules/
 tmp/
+
+# GM Companion preview and release artifacts
+dist/
+.openai/
+*.zip
+!gm-version.json
