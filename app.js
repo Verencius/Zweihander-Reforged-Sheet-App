@@ -5,11 +5,11 @@ const DATABASE=Object.freeze({"id":"zweihander-reforged","schemaVersion":6,"cata
 const DATABASE_STORAGE_KEY='zweihander-reforged-database-version';
 const ACTIVE_CHARACTER_STORAGE_KEY='zweihander-forge-active-character-id';
 const LIBRARY_METADATA_STORAGE_KEY='zweihander-forge-library-metadata-v1';
-function databaseMetadata(){return {...DATABASE};}
+function databaseMetadata(){return {...DATABASE,schemaVersion:typeof GM_SUPPORTED_SCHEMA==='number'?GM_SUPPORTED_SCHEMA:DATABASE.schemaVersion};}
 function databaseSchemaVersion(metadata){
  if(metadata==null)return 0;
  if(typeof metadata!=='object'||Array.isArray(metadata)||metadata.id!==DATABASE.id||!Number.isInteger(metadata.schemaVersion)||metadata.schemaVersion<0)throw Error('Invalid Zweihander database version metadata.');
- if(metadata.schemaVersion>DATABASE.schemaVersion)throw Error(`Database schema ${metadata.schemaVersion} is newer than supported schema ${DATABASE.schemaVersion}. Update Character Forge before opening this data.`);
+ if(metadata.schemaVersion>databaseMetadata().schemaVersion)throw Error(`Database schema ${metadata.schemaVersion} is newer than supported schema ${databaseMetadata().schemaVersion}. Update the app before opening this data.`);
  if(metadata.catalogVersion!==undefined&&(typeof metadata.catalogVersion!=='string'||!metadata.catalogVersion.trim()))throw Error('Invalid database catalog version.');
  return metadata.schemaVersion;
 }
@@ -17,11 +17,12 @@ function migrateDatabaseDocument(document){
  if(!document||typeof document!=='object'||Array.isArray(document))throw Error('Expected a database JSON object.');
  let version=databaseSchemaVersion(document.database),result={...document};
  // Schema 1 adds metadata. Schema 2 extends Library fields/ranges, including Near/Far.
- while(version<DATABASE.schemaVersion){if(version===0){result.database={...databaseMetadata(),schemaVersion:1};version=1;}else if(version===1){result.database={...result.database,...databaseMetadata(),schemaVersion:2};version=2;}else if(version===2){result.database={...result.database,...databaseMetadata(),schemaVersion:3};version=3;}else if(version===3){result.database={...result.database,...databaseMetadata(),schemaVersion:4};version=4;}else if(version===4){result.database={...result.database,...databaseMetadata(),schemaVersion:5};version=5;}else if(version===5){result.database={...result.database,...databaseMetadata()};version=6;}else throw Error('No migration is available for database schema '+version+'.');}
+ while(version<databaseMetadata().schemaVersion){if(version===0){result.database={...databaseMetadata(),schemaVersion:1};version=1;}else if(version===1){result.database={...result.database,...databaseMetadata(),schemaVersion:2};version=2;}else if(version===2){result.database={...result.database,...databaseMetadata(),schemaVersion:3};version=3;}else if(version===3){result.database={...result.database,...databaseMetadata(),schemaVersion:4};version=4;}else if(version===4){result.database={...result.database,...databaseMetadata(),schemaVersion:5};version=5;}else if(version===5){result.database={...result.database,...databaseMetadata(),schemaVersion:6};version=6;}else if(version===6){result.database={...result.database,...databaseMetadata(),schemaVersion:7};version=7;}else throw Error('No migration is available for database schema '+version+'.');}
  if(!result.database)result.database=databaseMetadata();else result.database={...result.database};
  return result;
 }
 function assertStoredDatabaseVersion(){
+ if(typeof gmAssertSourceStorage==='function')gmAssertSourceStorage();
  let saved;try{saved=localStorage.getItem(DATABASE_STORAGE_KEY);}catch{return;}
  if(saved==null)return;
  try{databaseSchemaVersion(JSON.parse(saved));}catch(error){$('status').textContent='Database could not be opened: '+error.message+' Saved data has not been changed.';throw error;}
@@ -1148,4 +1149,4 @@ initializeBluntInjuries();
 initializeCutInjuries();
 initializeFireInjuries();
 updateSidebar();
-render();if(!storage)$('status').textContent='Use Save JSON for a durable backup';else $('status').textContent='Autosave enabled · export JSON for a portable backup';
+if(typeof GM_SUPPORTED_SCHEMA==='undefined')render();if(!storage)$('status').textContent='Use Save JSON for a durable backup';else $('status').textContent='Autosave enabled · export JSON for a portable backup';

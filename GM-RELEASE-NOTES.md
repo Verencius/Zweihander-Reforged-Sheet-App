@@ -1,3 +1,18 @@
+# GM Companion 1.1.0
+
+- Schema 7 Character Forge imports retain permanent identity and revisions, warn on missing version IDs, skip older revisions, and support conflict review.
+- Expanded Bestiary Core with 78 creatures, linked weapons and traits, structured attributes, armor, damage and peril thresholds, and Deadly initiative slots.
+- Independent combat and chase trackers, shared creature state across Deadly slots, portrait controls, and compact combat references.
+- Campaign and session survivor portraits, faction symbols and dispositions, separate goals and three-state objectives.
+- Session tags, recaps and printable summaries; compact codex rows with entry-type colors.
+- Startup correction for saved faction dispositions and image placement fixes.
+
+Existing browser data and edited library entries are preserved. Export a GM backup before changing devices or opening a new URL. New built-in records install once on startup.
+
+Open `GM Companion.html` locally in a modern browser. No server is required.
+
+Software: GPL-3.0. Third-party game content retains its own rights.
+
 # GM Companion 1.0.0
 
 Initial offline release, based on Character Forge 1.6.0.
