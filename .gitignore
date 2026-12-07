@@ -19,3 +19,5 @@ dist/
 .openai/
 *.zip
 !gm-version.json
+
+!downloads/GM-Companion-v1.0.0.zip
