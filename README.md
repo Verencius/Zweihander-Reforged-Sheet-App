@@ -1,6 +1,6 @@
 # Zweihänder Reforged Character Forge
 
-An offline character sheet builder based on the accompanying World Anvil templates. Current app version: **1.6.0** (2026-12-06).
+An offline character sheet builder based on the accompanying World Anvil templates. Current app version: **1.6.1** (2026-12-08).
 
 ## Start
 
@@ -192,3 +192,9 @@ Spells sort alphabetically by default. **Type / Principle** orders Petty, Lesser
 Select an unlocked custom library, unlock any individually locked entries, and choose **Remove Library**. The inline confirmation identifies its name and entry count. Confirm to remove the library, entries and metadata from this browser, or Cancel. Character copies and other libraries are preserved. Export Library first to keep a copy. Core remains the built-in default library. A pending removal is blocked if the target changes or becomes locked before confirmation.
 
 Database schema 6 declares per-character magic favorites. Existing schemas 1–5 migrate without changing saved payloads; older readers reject schema 6 before writes so their earlier row-removal logic cannot misassign a favorite.
+
+## Schema 7 compatibility fix (1.6.1)
+
+Character Forge now opens database schema 7 used by GM Companion, as well as legacy schemas 0–6. This fixes the schema-7/newer-than-supported-6 startup error without downgrading or clearing saved data. When replacing a local HTML file, close older app tabs and keep the same filename, folder and browser so browser storage remains available.
+
+Existing characterId, revision and updatedAt metadata survives single-character import/export, full backups and reloads. Forge increments an existing source revision when player character content changes; unchanged saves and GM-only edits do not increment it. Legacy characters without source identity remain accepted. Unsupported future schemas still stop before writes.

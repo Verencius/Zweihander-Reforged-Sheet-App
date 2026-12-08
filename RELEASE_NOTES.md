@@ -1,3 +1,11 @@
+# Character Forge v1.6.1 — 2026-12-08
+
+- Fix startup when browser data declares shared schema 7, as written by GM Companion. Older schema 0–6 saves and imports still migrate; unsupported future schemas remain protected against writes.
+- Preserve optional permanent character identity, revision and edit timestamp through character imports, exports and backup restoration. Player content changes advance existing source revisions; unchanged saves and GM-only edits retain them.
+- Validate identity metadata before writes and add schema-7 recovery, backup, reload and malformed-metadata checks.
+
+Close older Forge/GM tabs and replace the old HTML using the same filename and location in the same browser. Do not clear browser data or manually downgrade its schema marker.
+
 # Character Forge v1.6.0 — 2026-12-06
 
 ## Changes
