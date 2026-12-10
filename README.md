@@ -1,6 +1,6 @@
 # Zweihänder Reforged Character Forge
 
-An offline character sheet builder based on the accompanying World Anvil templates. Current app version: **1.6.0** (2026-12-06).
+An offline character sheet builder based on the accompanying World Anvil templates. Current app version: **1.6.1** (2026-12-08).
 
 ## Start
 
@@ -195,4 +195,11 @@ Database schema 6 declares per-character magic favorites. Existing schemas 1–5
 
 ## GM Companion
 
-The companion app is described in [GM-README.md](GM-README.md). Download its separate [GM Companion 1.0.0 release](https://github.com/Verencius/Zweihander-Reforged-Sheet-App/releases/tag/gm-v1.0.0). Character Forge remains a separate app.
+The companion app is described in [GM-README.md](GM-README.md). Download its separate [GM Companion 1.2.0 release](https://github.com/Verencius/Zweihander-Reforged-Sheet-App/releases/tag/gm-v1.2.0). Character Forge remains a separate app.
+
+
+## Schema 7 compatibility fix (1.6.1)
+
+Character Forge now opens database schema 7 used by GM Companion, as well as legacy schemas 0–6. This fixes the schema-7/newer-than-supported-6 startup error without downgrading or clearing saved data. When replacing a local HTML file, close older app tabs and keep the same filename, folder and browser so browser storage remains available.
+
+Existing characterId, revision and updatedAt metadata survives single-character import/export, full backups and reloads. Forge increments an existing source revision when player character content changes; unchanged saves and GM-only edits do not increment it. Legacy characters without source identity remain accepted. Unsupported future schemas still stop before writes.

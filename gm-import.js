@@ -24,7 +24,7 @@ function gmPrepareForgeImport(document){
   gmValidateSourceRecords(data.characters);planBackupRestore(data); // Validate the entire backup before constructing a plan.
   const campaignMap=new Map(data.campaigns.map(c=>[c.id,c.name.trim()]));
   records=data.characters.map(c=>gmNormalizeForgeCharacter(c,c.campaignId?campaignMap.get(c.campaignId):null));
-  libraryPlan=planBackupRestore({...data,characters:[],activeCharacterId:null});
+  libraryPlan=planBackupRestore({...data,characters:[],campaigns:[],activeCharacterId:null});
  }else{
   if(data.format!==undefined&&(data.format!=='zweihander-forge'||data.version!==1))throw Error('Choose a Character Forge character export or full backup.');
   const raw=data.values??data.variables??Object.fromEntries(Object.entries(data).filter(([key])=>!['database','characterId','revision','updatedAt','format','version','locked','campaign'].includes(key)));
@@ -52,15 +52,15 @@ function gmCommitForgeImport(plan=gmForgeReview){
  assertStoredDatabaseVersion();
  if(!plan||gmForgeNeedsReview(plan))throw Error('Review every conflicting or unlinked character first.');
  if(plan.basis!==gmStable({characters,campaigns,referenceEntries,referenceLibraries,referenceLibraryLocks,referenceLibraryMetadata}))throw Error('The roster or Player Codex changed while this import was being reviewed. Cancel and import the file again.');
- const nextCharacters=characters.map(c=>({...c})),nextCampaigns=plan.libraryPlan?plan.libraryPlan.campaigns.map(c=>({...c})):campaigns.map(c=>({...c}));
+ const nextCharacters=characters.map(c=>({...c})),nextCampaigns=campaigns.map(c=>({...c}));
  const result={added:0,updated:0,unchanged:0,older:0,kept:0,pending:false};let selectedId=null;
  for(let index=0;index<plan.actions.length;index++){
   const action=plan.actions[index],decision=plan.decisions[index],{incoming}=action;
   if(action.kind==='same'){result.unchanged++;continue;}if(action.kind==='older'){result.older++;continue;}if(decision?.mode==='keep'){result.kept++;continue;}
   const targetId=decision?.mode==='link'?decision.targetId:action.targetId;
   if(targetId){const target=nextCharacters.find(c=>c.id===targetId);if(!target)throw Error('The selected roster character no longer exists.');Object.assign(target,{values:JSON.parse(JSON.stringify(incoming.source.values)),forgeSource:JSON.parse(JSON.stringify(incoming.source))},incoming.identity||{});result.updated++;selectedId??=target.id;}
-  else{let campaignId=null;if(incoming.source.campaign){let campaign=nextCampaigns.find(c=>c.name.toLowerCase()===incoming.source.campaign.toLowerCase());if(!campaign){campaign={id:gmId(),name:incoming.source.campaign};nextCampaigns.push(campaign);}campaignId=campaign.id;}
-   const next={id:gmId(),values:JSON.parse(JSON.stringify(incoming.source.values)),locked:incoming.source.locked,campaignId,forgeSource:JSON.parse(JSON.stringify(incoming.source)),...incoming.identity};nextCharacters.push(next);result.added++;selectedId??=next.id;
+  else{
+   const next={id:gmId(),values:JSON.parse(JSON.stringify(incoming.source.values)),locked:incoming.source.locked,campaignId:null,forgeSource:JSON.parse(JSON.stringify(incoming.source)),...incoming.identity};nextCharacters.push(next);result.added++;selectedId??=next.id;
   }
  }
  const libraryChanged=plan.libraryPlan&&gmStable({campaigns:nextCampaigns,entries:plan.libraryPlan.referenceEntries,names:plan.libraryPlan.referenceLibraries,locks:plan.libraryPlan.referenceLibraryLocks,metadata:plan.libraryPlan.referenceLibraryMetadata})!==gmStable({campaigns,entries:referenceEntries,names:referenceLibraries,locks:referenceLibraryLocks,metadata:referenceLibraryMetadata});
@@ -71,7 +71,7 @@ function gmCommitForgeImport(plan=gmForgeReview){
  return result;
 }
 function gmCancelForgeImport(){gmForgeReview=null;render();return true;}
-function gmForgeSourcePreview(identity,source){const values={...source.values},portrait=portraitSource(values.portrait);if(Object.hasOwn(values,'portrait'))values.portrait=portrait?'[Portrait shown above]':'[No supported portrait]';return (portrait?`<img class="gm-import-source-portrait" src="${esc(portrait)}" alt="Source character portrait" width="96" height="96">`:'')+`<pre>${esc(JSON.stringify({identity,source:{...source,values}},null,2))}</pre>`;}
+function gmForgeSourcePreview(identity,source){const values={...source.values},portrait=portraitSource(values.portrait);if(Object.hasOwn(values,'portrait'))values.portrait=portrait?'[Portrait shown above]':'[No supported portrait]';return (portrait?`<img class="gm-import-source-portrait" src="${esc(portrait)}" alt="Source character portrait" width="96" height="96">`:'')+`<pre>${esc(JSON.stringify({identity,source:{values,locked:source.locked}},null,2))}</pre>`;}
 function gmForgeDecisionLabel(decision){if(decision.mode==='link'){const target=characters.find(c=>c.id===decision.targetId);return 'Link to '+(target?.values.name||'Unnamed survivor')+' ('+decision.targetId+')';}return ({keep:'Keep local / skip',source:'Use incoming sheet',new:'Add new hero'})[decision.mode];}
 function gmForgeReviewLayout(){const plan=gmForgeReview;if(!plan)return '';return `<section class="card gm-forge-import-review" aria-label="Review Forge import"><h3>Review Forge import</h3><p>No imported records will be written until this review is applied. GM notes, campaign assignments and session/scene history stay attached to existing local records.</p>${plan.actions.map((action,index)=>{
  if(!['conflict','link-choice'].includes(action.kind))return '';const source=action.incoming,target=characters.find(c=>c.id===action.targetId),decision=plan.decisions[index];
@@ -85,6 +85,5 @@ createCharacterExport=function(){const result=gmOriginalCharacterExport(),identi
 restoreLibraryBackup=function(data){return gmBeginForgeImport(data);};
 for(const id of ['file','backup-file'])$(id).onchange=async event=>{try{const file=event.target.files?.[0];if(!file)return;if(file.size>(id==='file'?2e6:50*1024*1024))throw Error('Choose a smaller JSON file.');gmBeginForgeImport(JSON.parse(await file.text()));}catch(error){$('status').textContent='Forge import failed: '+error.message;}finally{event.target.value='';}};
 $('editor').addEventListener('click',event=>{const target=event.target;if(target.closest('[data-gm-import-cancel]')){gmCancelForgeImport();return;}const choice=target.closest('[data-gm-import-choice]');try{if(choice){const index=Number(choice.dataset.importIndex);gmResolveForgeImport(index,choice.dataset.gmImportChoice,$('gm-import-link-'+index)?.value||'');}if(target.closest('[data-gm-import-apply]'))gmCommitForgeImport();}catch(error){$('status').textContent='Import review: '+error.message;}});
-const gmHelpBeforeForgeImports=helpLayout;
-helpLayout=function(){return `<article class="card"><h3>Updating heroes from Character Forge</h3><p>Import a schema 7 character or full backup. Permanent identity matches update the player sheet only; GM notes, roster IDs, locks, campaign assignments, session attendance and initiative history are retained. Higher source revisions update; identical repeats do nothing; older revisions are skipped. Conflicts at the same revision require inline review. Legacy exports are never matched by name: add a new hero or explicitly link an existing legacy hero. Source revision and edit time remain independent of GM edits. Export a GM backup before moving browsers.</p></article>`+gmHelpBeforeForgeImports();};
+helpLayout=gmHelpLayout;
 render();

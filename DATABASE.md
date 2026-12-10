@@ -14,7 +14,7 @@ Saved database metadata and exported JSON contain:
 {
   "database": {
     "id": "zweihander-reforged",
-    "schemaVersion": 6,
+    "schemaVersion": 7,
     "catalogVersion": "2026.12.04.4"
   }
 }
@@ -150,10 +150,10 @@ Optional boolean character fields `magic_favorite_<index>` and `ritual_favorite_
 
 Removing an unlocked custom library requires an inline confirmation and rechecks the target contents and locks. Individually locked entries block removal; Core cannot be removed because it is the built-in default. Successful removal drops the selected entries, name and metadata while preserving character copies and other libraries. Cross-library profession templates retain their saved talent descriptions and references; a missing referenced entry does not silently resolve to a different same-name talent. Export or restore remains the existing explicit backup workflow.
 
-## GM Companion schema 7 compatibility extension (unreleased)
+## Shared schema 7 compatibility
 
-The GM build accepts shared schema 7 via gm-identity.js. See GM-README.md for its import policy. Characters retain the Forge fields characterId/revision/updatedAt at the top level and a raw forgeSource snapshot of values/locked/campaign. Their receiving-app id remains local and is the key used by GM notes, session/scene attendance and initiative. All three source identity fields must be supplied together. Missing identity metadata denotes a legacy record, never an invitation to match by name.
+Character Forge 1.6.1 and GM Companion accept shared schema 7. The GM build preflights source metadata via gm-identity.js. See GM-README.md for its import policy. Characters retain the Forge fields characterId/revision/updatedAt at the top level and a raw forgeSource snapshot of values/locked/campaign. Their receiving-app id remains local and is the key used by GM notes, session/scene attendance and initiative. All three source identity fields must be supplied together. Missing identity metadata denotes a legacy record, never an invitation to match by name.
 
 Forge source revisions and timestamps are retained verbatim apart from UTC millisecond normalization; GM-only changes never increment them. Higher revisions update player values; identical repeats are no-ops; older revisions are skipped; equal revisions with different content require inline review. Duplicate identities are ambiguous and cannot silently choose a target. GM backups preserve all fields; source exports use the retained source lock and campaign rather than GM-local assignment/lock changes.
 
-The GM prelude enables migration 6 → 7 and preflight source validation. The upstream Character Forge entry point/bundle and its original schema-6 Library machine schema remain separate; do not use that schema-6 JSON file to validate complete schema-7 GM snapshots. Unsupported future database versions are rejected before catalog or storage writes.
+Both entry points enable migration 6 → 7 without rewriting saved character values on load. Character Forge retains optional characterId/revision/updatedAt fields in single exports and restored character records. Player content edits advance existing source revisions and timestamps; unchanged saves do not. Legacy records without identity remain accepted. The Library machine schema now declares version 7; it describes Library exports, not complete GM snapshots. Unsupported future database versions and malformed source metadata are rejected before catalog or storage writes.

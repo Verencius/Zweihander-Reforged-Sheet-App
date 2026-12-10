@@ -35,6 +35,28 @@ const duplicate=JSON.parse(JSON.stringify(legacy));duplicate.campaignDetails.ano
 const beforeInvalid=run('JSON.stringify(gm)');assert.throws(()=>c.gmUpdateAntagonist(id,{initiative:Infinity}));assert.equal(run('JSON.stringify(gm)'),beforeInvalid);assert.throws(()=>c.gmAssignAntagonistStats(id,'missing'));
 // Removing a library template does not discard copied stats or provenance.
 run('gm.codex=[]');assert.equal(run('gmCampaignDetails().antagonists[0].stats'),'DT 30');assert.equal(run('gmCampaignDetails().antagonists[0].statsSource.entryId'),entryId);
+// Minor NPCs and archives retain identity, details and historical session copies.
+assert.equal(migrated.npcType,'major');assert.equal(migrated.archived,false);
+assert(c.gmAddAntagonist('Marta','Keeps the ledger',{npcType:'minor',profession:'Clerk',faction:'The Guild',place:'Market square'}));
+const minorId=run('gmCampaignDetails().antagonists.at(-1).id');assert(c.gmEditAntagonist(minorId));
+assert(c.gmAntagonistEditorMarkup().includes('Short description'));assert(!c.gmAntagonistEditorMarkup().includes('Stat block from GM Codex'));
+run("gmAntagonistDraft.place='Guildhall'");assert(c.gmSaveAntagonistDraft());assert(c.gmAddAntagonistToSession(minorId));assert(!c.gmSessionRosterLayout().includes('data-gm-id="'+run('gmSession().creatures.at(-1).id')+'"'));
+const historyBeforeArchive=run('JSON.stringify(gmSession().creatures)'),revisionBeforeArchive=run('gmCampaignDetails().antagonists.at(-1).revision');
+assert(c.gmArchiveAntagonist(minorId));assert.equal(run('gmCampaignDetails().antagonists.at(-1).revision'),revisionBeforeArchive+1);assert.equal(c.gmAddAntagonistToSession(minorId),false);
+assert(!c.gmActiveAntagonists().some(a=>a.id===minorId));assert(!c.gmChaseSources('Marta').some(a=>a.key==='npc:'+minorId));assert(!c.gmSessionTagChoices().some(a=>a.key==='npc:'+minorId));assert.equal(run('JSON.stringify(gmSession().creatures)'),historyBeforeArchive);
+const archivedCopy=c.gmValidate(JSON.parse(run('JSON.stringify(gm)'))).campaignDetails[run('gm.campaignId')].antagonists.find(a=>a.id===minorId);assert.equal(archivedCopy.archived,true);assert.equal(archivedCopy.profession,'Clerk');assert.equal(archivedCopy.place,'Guildhall');assert.equal(archivedCopy.faction,'The Guild');assert.equal(archivedCopy.npcType,'minor');
+assert(c.gmArchiveAntagonist(minorId,false));assert(c.gmActiveAntagonists().some(a=>a.id===minorId));assert(c.gmChaseSources('Marta').some(a=>a.key==='npc:'+minorId));
+for(const changes of [{npcType:'other'},{archived:'yes'},{archived:null},{profession:42},{faction:'x'.repeat(101)},{place:'x'.repeat(201)},{description:'x'.repeat(1001)}])assert.throws(()=>c.gmUpdateAntagonist(minorId,changes));
+assert(c.gmRemoveAntagonist(minorId));console.log('Passed: minor NPC fields/limits, legacy defaults, archive/restore filtering, revision tracking, backup roundtrip and session copy preservation.');
+// Social details/favorites preserve mechanics, source metadata and an in-progress edit.
+const oldSkills=c.gmNormalizeAntagonist({...migrated,favorableSkill:undefined,favorableSkills:['Insight','Persuasion']});assert.equal(oldSkills.favorableSkill,'Insight');assert.equal(Object.hasOwn(oldSkills,'favorableSkills'),false);assert.equal(migrated.favorite,false);assert.equal(migrated.disposition,'Indifferent');assert.equal(migrated.favorableSkill,'');assert.equal(migrated.socialClass,'');
+assert(c.gmUpdateAntagonist(id,{favorableSkill:'Persuasion',unfavorableSkill:'Guile',quirk:'Always checks the exits.',disposition:'Friendly',socialClass:'Aristocrat'}));
+assert(c.gmEditAntagonist(id));run("gmAntagonistDraft.description='Unfinished description'");assert(c.gmToggleNpcFavorite(id));assert.equal(run('gmAntagonistDraft.description'),'Unfinished description');assert(c.gmSaveAntagonistDraft());assert.equal(run('gmCampaignDetails().antagonists[0].favorite'),true);
+assert(c.gmSetNpcStatus('favorites'));assert(c.gmAntagonistsCard().includes('The &lt;Stalker&gt;'));assert(!c.gmNpcStatReference(run('gmCampaignDetails().antagonists[0]')).includes('Version'));assert.equal(run('gmCampaignDetails().antagonists[0].statsSource.revision'),3);
+const socialCopy=c.gmValidate(JSON.parse(run('JSON.stringify(gm)'))).campaignDetails[run('gm.campaignId')].antagonists[0];assert.equal(socialCopy.socialClass,'Aristocrat');assert.equal(socialCopy.favorite,true);assert(!c.gmAntagonistEditorMarkup().includes('name="initiative"'));assert.equal(socialCopy.disposition,'Friendly');assert.equal(socialCopy.quirk,'Always checks the exits.');assert.equal(socialCopy.favorableSkill,'Persuasion');assert.equal(socialCopy.unfavorableSkill,'Guile');
+for(const changes of [{favorite:'yes'},{socialClass:'Noble'},{socialClass:null},{disposition:'Neutral'},{favorableSkill:'Unknown'},{favorableSkill:['Insight']},{unfavorableSkill:'Persuasion'},{quirk:'x'.repeat(1001)}])assert.throws(()=>c.gmUpdateAntagonist(id,changes));
+assert(c.gmArchiveAntagonist(id));assert(!c.gmAntagonistsCard().includes('The &lt;Stalker&gt;'));assert(c.gmSetNpcStatus('archive'));assert(c.gmAntagonistsCard().includes('The &lt;Stalker&gt;'));assert(c.gmArchiveAntagonist(id,false));assert(c.gmSetNpcStatus('favorites'));assert(c.gmAntagonistsCard().includes('The &lt;Stalker&gt;'));assert(c.gmToggleNpcFavorite(id));assert(!c.gmAntagonistsCard().includes('The &lt;Stalker&gt;'));assert(c.gmSetNpcStatus('active'));
+console.log('Passed: social fields/validation, hidden source versions, favorite/status/archive filtering, edit preservation and backup roundtrip.');
 (async()=>{
  c.tokenImage=async()=>png;
  run("tab='Antagonists';render()");const target={id:'gm-antagonist-portrait',files:[{name:'uploaded.png'}],disabled:false,value:'file'};

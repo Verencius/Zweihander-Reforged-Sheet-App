@@ -5,7 +5,7 @@ const el=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',
 const context={console,document:{getElementById:el,body:{classList:{toggle(name,on){on?classes.add(name):classes.delete(name);},contains(name){return classes.has(name);}}}},localStorage:{getItem:k=>saved.get(k)||null,setItem:(k,v)=>saved.set(k,v)},window:{addEventListener(){},confirm(){return confirmed;}}};
 vm.createContext(context);vm.runInContext(['schema.js','gm-identity.js','app.js','gm.js','gm-import.js','gm-antagonists.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n'),context);
 const run=s=>vm.runInContext(s,context);
-assert.equal(run('tab'),'Campaign Desk');
+assert.equal(run('tab'),'Sessions');
 assert(run("gmCreate('campaign','The Ash Road')"));
 run("characters=[{id:'a',campaignId:gm.campaignId,locked:true,values:{name:'Asche',attribute_perception:40}},{id:'b',campaignId:gm.campaignId,values:{name:'Berta',attribute_perception:30}}];current=characters[0];persist();");
 assert(run("gmCreate('session','Session One')"));
@@ -38,7 +38,7 @@ const bundle=fs.readFileSync('GM Companion.html','utf8');
 assert(!/<script[^>]+src=/.test(bundle));assert(!/<link[^>]+stylesheet/.test(bundle));
 const second={...context};vm.createContext(second);
 for(const script of bundle.matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInContext(script[1],second);
-assert.equal(vm.runInContext('tab',second),'Campaign Desk');
+assert.equal(vm.runInContext('tab',second),'Sessions');
 assert.equal(vm.runInContext('gm.sessions.length',second),run('gm.sessions.length'));
 assert.equal(vm.runInContext('gm.codex.length',second),run('gm.codex.length')+267);
 assert(vm.runInContext('referenceEntries.length',second)>248);
@@ -128,9 +128,9 @@ console.log('Passed: female/male/default pronouns and verb agreement, imported d
 const sideRun=code=>vm.runInContext(code,emptyReload);
 const selectedCharacter=sideRun('current.id');
 el('library').value=sideRun('campaigns[1].id');el('library').onchange();
-assert.equal(sideRun('gm.campaignId'),sideRun('campaigns[1].id'));assert.equal(sideRun('current.id'),selectedCharacter);assert.equal(sideRun('tab'),'Campaign Desk');
+assert.equal(sideRun('gm.campaignId'),sideRun('campaigns[1].id'));assert.equal(sideRun('current.id'),selectedCharacter);assert.equal(sideRun('tab'),'Sessions');
 assert.equal(el('library').value,sideRun('gm.campaignId'));
-assert.equal(JSON.parse(saved.get('zweihander-gm-companion-v1')).campaignId,sideRun('gm.campaignId'));
+assert.equal(sideRun('gmUnpackStorage(JSON.parse(localStorage.getItem(GM_KEY))).campaignId'),sideRun('gm.campaignId'));
 sideRun("gmChoose('campaign',campaigns[0].id)");assert.equal(el('library').value,sideRun('campaigns[0].id'));
 assert(el('library').innerHTML.includes('The Ash Road'));assert(!el('library').innerHTML.includes('Member'));
 const campaignOptions=el('library').innerHTML;sideRun('characters=[];render()');assert.equal(el('library').innerHTML,campaignOptions);assert.equal(el('library').disabled,false);
@@ -148,12 +148,12 @@ assert.equal(run('gmCampaign().name'),'The Burning City');assert.equal(run('gm.c
 assert.equal(run('JSON.stringify(characters.map(c=>[c.id,c.campaignId]))'),run('heroAssignments'));
 assert.throws(()=>run("gmRenameCampaign(campaigns[1].name)"));
 assert(run("gmCreate('session','The Opening Night')"));
-assert(run("gmDesignerLayout().includes('The Opening Night')"));
+assert(!run("gmDesignerLayout().includes('The Opening Night')"));assert(run("gmWorkspace().includes('The Opening Night')"));
 run("globalThis.plannedSession=gm.sessionId;globalThis.planningSnapshot=gmBackup();gmChoose('campaign',campaigns[1].id)");
 assert.equal(run('gmCampaignDetails().description'),'');assert.equal(run('gmCampaignDetails().antagonists.length'),0);
 run('gmRestore(planningSnapshot)');assert.equal(run('gmCampaignDetails().description'),'A city threatened by a secret cult.');assert.equal(run('gmCampaignDetails().antagonists.length'),1);assert.equal(run('gmSession().id'),run('plannedSession'));
-run("tab='Gallery';render()");assert.equal(run('tab'),'Heroes');assert(el('editor').innerHTML.includes('<h3>Survivors</h3>'));assert(el('editor').innerHTML.includes('data-assign-character'));
-run("tab='Campaigns';render()");assert.equal(run('tab'),'Campaign Designer');assert(el('editor').innerHTML.includes('Campaign Designer'));
+run("tab='Gallery';render()");assert.equal(run('tab'),'Heroes');assert(el('editor').innerHTML.includes('<h3>Book of Survivors</h3>'));assert(el('editor').innerHTML.includes('data-assign-character'));
+run("tab='Campaigns';render()");assert.equal(run('tab'),'Campaign Designer');assert(el('editor').innerHTML.includes('Book of Campaigns'));
 assert(run('gmRemoveAntagonist(gmCampaignDetails().antagonists[0].id)'));assert.equal(run('gmCampaignDetails().antagonists.length'),0);
 assert.equal(run('Object.keys(gmValidate({...gmEmpty(),campaignDetails:undefined}).campaignDetails).length'),0);
 assert.throws(()=>run("gmValidate({...gmEmpty(),campaignDetails:{a:{description:'bad',antagonists:[{name:'missing ID'}]}}})"));
@@ -180,7 +180,7 @@ console.log('Passed: incapacity skips heroes/foes, current-turn recovery, all-di
 // Session summaries and locks protect every session/scene mutation path.
 assert(run("gmSetSessionSummary('The heroes exposed the cult. Next: find its patron.')"));
 run("gmSession().notes='Clues recovered';gmScene().notes='The ambush was defeated';gmSetIncapacitated('hero-ready',false)");
-const recapHtml=run('gmSessionSummaryLayout()');for(const text of ['Session summary','The heroes exposed the cult.','Attending heroes','Ready Hero','Active foes','Foe','Clues recovered'])assert(recapHtml.includes(text));
+const recapHtml=run('gmSessionSummaryLayout()');assert(recapHtml.includes('GM notes'));assert(!recapHtml.includes('Active foes'));assert(recapHtml.includes('<strong>Participating survivors:</strong> <span>'));assert(!run('gmSessionRosterLayout()').includes('data-gm-notes'));assert(!run('gmSessionRosterLayout()').includes('gm-session-tag-add'));assert.equal((run('gmWorkspace()').match(/data-gm-notes="session"/g)||[]).length,1);for(const text of ['Session Recap','The heroes exposed the cult.','Participating survivors','Ready Hero','Clues recovered'])assert(recapHtml.includes(text));
 assert(run('gmToggleSessionLock()'));assert.equal(run('gmSessionLocked()'),true);
 const frozen=run('JSON.stringify({session:gmSession(),scenes:gm.scenes.filter(s=>s.sessionId===gm.sessionId)})');
 for(const change of ["gmSetSessionSummary('overwrite')","gmSetSessionNotes('session','overwrite')","gmSetSessionNotes('scene','overwrite')","gmToggle('session','hero-ready',false)","gmToggle('scene','hero-ready',false)","gmSetIncapacitated('hero-ready',true)","gmNext()","gmResetRound()","gmSetScore('hero-ready',99)","gmSetTurn('hero-ready')","gmCreate('scene','Locked new scene')","gmAddCreature(gm.codex.at(-1).id)"])assert.equal(run(change),false,change);
@@ -195,15 +195,15 @@ assert.throws(()=>run("gmValidate({...gm,sessions:gm.sessions.map(s=>({...s,summ
 assert(run('gmValidate({...gm,sessions:gm.sessions.map(({locked,summary,...s})=>s)})'));
 console.log('Passed: session recap and recorded summary, session/scene lock guards, unlock editing, session isolation, backup preservation and legacy session compatibility.');
 // Antagonists navigation uses the same campaign records as Campaign Designer.
-assert(run("tabs.indexOf('Antagonists')===tabs.indexOf('Heroes')+1"));
+assert(run("tabs.indexOf('Antagonists')===tabs.indexOf('Character Summary')+1"));assert(run("tabs.indexOf('History')===tabs.indexOf('Trackers')+1&&tabs.indexOf('Campaign Designer')===tabs.indexOf('History')+1&&tabs.indexOf('Heroes')===tabs.indexOf('Campaign Designer')+1&&tabs.indexOf('Library')===tabs.indexOf('Heroes')+1"));
 run("gmChoose('campaign',campaigns[0].id);tab='Antagonists';render();gmAddAntagonist('Shared antagonist','A shared campaign adversary')");
 assert(el('editor').innerHTML.includes('Shared antagonist'));
 const rearrangedDesigner=run('gmDesignerLayout()');
-assert(rearrangedDesigner.includes('gm-designer-sessions'));assert(!rearrangedDesigner.includes('gm-antagonist-panel'));
+assert(!rearrangedDesigner.includes('gm-designer-sessions'));assert(!rearrangedDesigner.includes('gm-antagonist-panel'));
 assert(!rearrangedDesigner.includes('gm-campaign-choices'));assert(!rearrangedDesigner.includes('<h3>Campaign Designer</h3>'));
 assert(!rearrangedDesigner.includes('Shared antagonist'));assert(rearrangedDesigner.includes('id="gm-campaign-create"'));
 run("gmChoose('campaign','')");assert(run('gmAntagonistsLayout()').includes('Select a campaign'));
-console.log('Passed: Antagonists tab order/shared records, sessions-first designer order, removed duplicate campaign chooser and no-campaign empty state.');
+console.log('Passed: Antagonists tab order/shared records, dedicated Sessions navigation, removed duplicate campaign chooser and no-campaign empty state.');
 // Character Summary opens a roster, while details keep clear return/switch controls.
 run("characters=[{id:'roster-a',values:{name:'First Hero',description:'First summary'}},{id:'roster-b',values:{name:'<Second Hero>',description:'Second summary'}}];current=characters[1];gm.characterNotes={'roster-a':'First private note','roster-b':'Second private note'};tab='Character Summary';render()");
 const rosterHtml=el('editor').innerHTML;
@@ -236,7 +236,7 @@ assert(run("gmCreateTracker('combat','Combat One',gm.sessionId)"));
 assert.equal(run('gmScene().trackerKind'),'combat');assert(run('gmTrackersLayout()').includes('gm-initiative'));
 const combatTracker=run('gm.trackerId');
 assert(run("gmCreateTracker('chase','Chase One',gm.sessionId)"));assert(run("gmSetChaseProgress('runner',3)"));
-assert(run('gmTrackersLayout()').includes('data-gm-chase-sheet'));assert(!run('gmTrackersLayout()').includes('gm-initiative'));
+assert(run('gmTrackersLayout()').includes('setup-saved-chase'));assert(!run('gmTrackersLayout()').includes('gm-initiative'));
 assert.equal(run('gmValidate(JSON.parse(JSON.stringify(gm))).trackers.at(-1).progress.runner'),3);
 run('gmSession().locked=true');assert(!run("gmSetChaseProgress('runner',4)"));assert(!run("gmCreateTracker('combat','Blocked',gm.sessionId)"));
 run('gmSession().locked=false');run(`gmChoose('tracker',${JSON.stringify(combatTracker)})`);assert.equal(run('gmScene().progress.runner'),undefined);
@@ -247,7 +247,7 @@ assert(run("gmEditChaseSheet('escapee','Runner')"));assert(run("gmEditChaseSheet
 assert(!run("gmEditChaseSheet('cell','-1',0,1)"));assert(run("gmEditChaseSheet('add-round')"));assert.equal(run('gmChaseSheet().rounds.length'),10);
 assert.equal(run('gmValidate(JSON.parse(JSON.stringify(gm))).trackers.at(-1).chaseSheet.rounds[0][1]'),8);
 run('gmSession().locked=true');assert(!run("gmEditChaseSheet('escapee','Changed')"));run('gmSession().locked=false');
-assert(run('gmChaseWorksheet()').includes('Escape Threshold'));assert(run('gmChaseWorksheet()').includes('Pursuit Value'));
+assert(run('gmChaseWorksheet()').includes('gm-pursuit-table'));assert(run('gmChaseWorksheet()').includes('Initiative ladder'));
 console.log('Passed: chase worksheet fields, rounds, numeric validation, backup persistence and locks.');
 // Combat picks campaign members directly, independent of session attendance.
 run("gmAddAntagonist('Captain','Hunts the heroes');gmSession().active={};");
@@ -257,7 +257,7 @@ assert(run("gmCreateTracker('combat','Selected combat',gm.sessionId,{heroes:['ru
 assert.equal(run('gmSceneParticipants().length'),2);assert.equal(run('gmOrder().length'),2);
 assert(run('gmTrackersLayout()').includes('Selected combat'));
 assert.equal(run('gmValidate(JSON.parse(JSON.stringify(gm))).trackers.at(-1).combatRoster.length'),2);
-run("gmTrackerDraft='combat'");assert(run('gmTrackersLayout()').includes('Active session heroes'));assert(run('gmTrackersLayout()').includes('NPCs and library creatures'));
+run("gmTrackerDraft='combat'");assert(run('gmTrackersLayout()').includes('Active session survivors'));assert(run('gmTrackersLayout()').includes('NPCs and library creatures'));
 console.log('Passed: explicit campaign hero/antagonist picks, foreign IDs rejected, attendance independence and backup roster.');
 
 run("gmChoose('tracker',gm.trackers.find(s=>s.trackerKind==='chase').id)");
@@ -287,7 +287,7 @@ console.log('Passed: GM startup skips the Forge character-sheet render before co
 run("gmSession().locked=false;gmTrackerDraft='combat'");
 assert(!run('gmTrackersLayout()').includes('Tracker name<input'));
 assert(!run('gmTrackersLayout()').includes('select name="session"'));
-const quickCount=run('gm.trackers.length');assert(run("gmQuickTracker('chase')"));assert.equal(run('gm.trackers.length'),quickCount+1);assert.equal(run('gmScene().trackerKind'),'chase');assert(run('gmChaseWorksheet()').includes('Add from Heroes'));
+const quickCount=run('gm.trackers.length');assert(run("gmQuickTracker('chase')"));assert.equal(run('gm.trackers.length'),quickCount+1);assert.equal(run('gmScene().trackerKind'),'chase');assert(run('gmChaseWorksheet()').includes('setup-saved-chase'));
 console.log('Passed: immediate chase participant setup, automatic tracker name/session and participant-only combat form.');
 run("gmSession().locked=false;tab='Trackers'");
 assert(run("gmQuickTracker('combat',{heroes:['runner'],antagonists:[]})"));
@@ -307,7 +307,7 @@ assert.equal(run('gmActiveHeroSheet()'),'');assert(run('gmInitiativeRows()').inc
 assert.equal(run('gmValidate(JSON.parse(JSON.stringify(gm))).trackers.at(-1).combatState.runner.ap'),1);
 run('gmSession().locked=true');assert(!run("gmSetCombatState('runner','ap','2')"));run('gmSession().locked=false');
 run("gmBestiaryDraft={name:'',description:'',stats:'',traits:'',portrait:''};gmSaveBeast({name:'Test Beast',description:'Winged hunter',initiative:0,stats:'AG 55%',traits:'Fly',risk:'Moderate',classification:'Large Primeval',weapons:'Claws',initiativeFormula:'3D10+12'})");
-assert(run('gmBestiaryLayout()').includes('Large Primeval'));assert(run("gmLibraryCreatureStats(gm.codex.at(-1).id).stats.includes('3D10+12')"));
+assert(run('gmBestiaryLayout()').includes('data-tag="large"'));assert(run('gmBestiaryLayout()').includes('data-tag="primeval"'));assert(run("gmLibraryCreatureStats(gm.codex.at(-1).id).stats.includes('3D10+12')"));
 run("tab='Bestiary';render()");assert(elements.get('editor').innerHTML.includes('Bestiary'));
 console.log('Passed: combat AP/peril/damage persistence, bounds and locks; active hero sheet; shared Bestiary records and stat assignment.');
 
@@ -357,7 +357,7 @@ console.log('Passed: combat selects NPCs and library creatures, validates source
 
 run("gmTrackerDraft='combat';gmSession().active={runner:true};characters.push({id:'sitting-out',campaignId:gm.campaignId,values:{name:'Inactive Hero'}})");
 assert.equal(run('gmCombatEligibleHeroes().length'),1);assert.equal(run('gmCombatEligibleHeroes()[0].id'),'runner');assert(!run('gmTrackersLayout()').includes('Inactive Hero'));
-run('gmSession().active.runner=false');assert.equal(run('gmCombatEligibleHeroes().length'),0);assert(run('gmTrackersLayout()').includes('No active heroes'));
+run('gmSession().active.runner=false');assert.equal(run('gmCombatEligibleHeroes().length'),0);assert(run('gmTrackersLayout()').includes('No active survivors'));
 console.log('Passed: combat hero picker shows only active session attendees.');
 run("gmScene().turn=gmSceneParticipants().find(p=>p.kind==='Creature').id");
 const creatureSide=run('gmActiveHeroSheet()');assert(creatureSide.includes('<h3>Harpy Flock</h3>'));assert(!creatureSide.includes('Current combatant'));assert(!creatureSide.includes('Harpies are terrifying'));assert(!creatureSide.includes('Risk factor:'));assert(!creatureSide.includes('Initiative formula:'));assert(!creatureSide.includes('Agility 55%'));assert(!creatureSide.includes('Immunities:'));assert(run('gmInitiativeRows()').includes('Immunities:'));assert(creatureSide.includes('Harpy Claws'));
@@ -393,11 +393,10 @@ const immuneControls=run("gmCombatThresholdFields(gmSceneParticipants().find(p=>
 console.log('Passed: immune thresholds show text without modifier controls.');
 
 const cleanSurvivors=run('galleryLayout()');assert(!cleanSurvivors.includes('Current character'));assert(!cleanSurvivors.includes('backup-export'));assert(!cleanSurvivors.includes('backup-restore'));
-const survivorCount=run('characters.length');assert(run("gmImportForgeNPC({characterId:'npc-forge-test',revision:1,updatedAt:null,values:{name:'Forge NPC',attribute_agility:40}})"));assert.equal(run('characters.length'),survivorCount);assert.equal(run('gmCampaignDetails().antagonists.at(-1).name'),'Forge NPC');assert.equal(run('gmCampaignDetails().antagonists.at(-1).forgeIdentity.characterId'),'npc-forge-test');
-assert.throws(()=>run("gmImportForgeNPC({characterId:'npc-forge-test',revision:1,updatedAt:null,values:{name:'Forge NPC'}})"));assert(run('gmAntagonistsCard()').includes('Create NPC'));assert(run('gmAntagonistsCard()').includes('Import from Character Forge'));
-console.log('Passed: clean Survivors gallery and independent Forge NPC import with duplicate identity guard.');
+assert(run('gmAntagonistsCard()').includes('Create NPC'));assert(!run('gmAntagonistsCard()').includes('Import from Character Forge'));assert.equal(run('typeof gmImportForgeNPC'),'undefined');
+console.log('Passed: clean Survivors gallery and NPC creation without Character Forge import.');
 run("gmChoose('campaign',characters.find(c=>c.id==='runner').campaignId);tab='Campaign Designer';render()");
-const campaignDesigner=run('gmDesignerLayout()');assert(campaignDesigner.includes('gm-campaign-portraits'));assert(!campaignDesigner.includes('gm-antagonist-panel'));assert(campaignDesigner.indexOf('data-gm-create="session"')<campaignDesigner.indexOf('gm-session-plan')||!campaignDesigner.includes('gm-session-plan'));
+const campaignDesigner=run('gmDesignerLayout()');assert(!campaignDesigner.includes('gm-campaign-portraits'));assert(!campaignDesigner.includes('gm-antagonist-panel'));assert(!campaignDesigner.includes('data-gm-create="session"'));assert(!campaignDesigner.includes('gm-session-plan'));assert(run('gmWorkspace()').includes('data-gm-create="session"'));
 assert(!run("gmRemoveCampaignSurvivor('runner')"));assert(run("gmSetSurvivorActive('runner',false)"));assert(!run("gmCampaignActive(characters.find(c=>c.id==='runner'))"));assert(run('gmCampaignSurvivors()').includes('is-inactive'));assert(run("gmRemoveCampaignSurvivor('runner')"));assert.equal(run("characters.find(c=>c.id==='runner').campaignId"),null);assert(run("gmAddCampaignSurvivor('runner')"));assert(run("gmCampaignActive(characters.find(c=>c.id==='runner'))"));
 assert(run("gmSaveFaction('','The Grey Order','Seek forbidden lore')"));const factionId=run('gmCampaignDetails().factions[0].id');assert(run('gmFactionsLayout()').includes('The Grey Order'));assert(run(`gmSaveFaction(${JSON.stringify(factionId)},'Grey Order','Protect the archive')`));assert.equal(run('gmValidate(JSON.parse(JSON.stringify(gm))).campaignDetails[gm.campaignId].factions[0].description'),'Protect the archive');assert(run(`gmRemoveFaction(${JSON.stringify(factionId)})`));assert.equal(run('gmCampaignDetails().factions.length'),0);
 assert(run('tabs').includes('Factions'));
@@ -414,7 +413,7 @@ assert.equal(run("Object.hasOwn(gmSession().active,'portrait-one')"),false);
 assert(run("gmToggle('session','portrait-two',true)"));
 run('gmToggleSessionLock()');assert.equal(run("gmToggle('session','portrait-two',false)"),false);
 const desk=run('gmWorkspace()');for(const text of ['Campaign roster','New scene','Enabled in scene','Current round'])assert(!desk.includes(text));
-const designer=run('gmDesignerLayout()');assert(designer.indexOf('Campaign description')<designer.indexOf('gm-campaign-survivors'));
+const designer=run('gmDesignerLayout()');assert(designer.includes('Campaign description'));assert(!designer.includes('gm-campaign-survivors'));
 console.log('Passed: portrait session attendance, inactive removal, locks and simplified campaign desk.');
 
 // Session tags are snapshots, validated and protected by the session lock.
@@ -444,7 +443,7 @@ assert.equal(run('gmCycleFactionObjective(objectiveFactionId,99)'),false);
 assert.equal(run("gmSaveFaction(objectiveFactionId,'Bad','',{disposition:'unknown'})"),false);
 assert.throws(()=>run("gmValidate({...gm,campaignDetails:{...gm.campaignDetails,[gm.campaignId]:{...gmCampaignDetails(),factions:[{id:'bad-faction',name:'Bad',description:'',objectives:[{text:'Bad',status:'unknown'}]}]}}})"));
 const factionRoundtrip=run('gmValidate(JSON.parse(JSON.stringify(gm))).campaignDetails[gm.campaignId].factions.at(-1)');assert.equal(factionRoundtrip.goals,'Separate goals');assert.equal(factionRoundtrip.disposition,'Hostile');assert.equal(factionRoundtrip.objectives[0].status,'pending');
-const factionForm=run('gmFactionsLayout()');for(const text of ['Faction symbol','Disposition','>Description<','>Goals<','faction-objective'])assert(factionForm.includes(text));
+const factionForm=run('gmFactionForm(gmCampaignDetails().factions.at(-1))');for(const text of ['Faction symbol','Disposition','>Description<','>Goals<','faction-objective'])assert(factionForm.includes(text));
 assert(run('gmCodexList()').includes('<article class="card reference-entry gm-codex-row"'));assert(!run('gmCodexList()').includes('<details open'));
 console.log('Passed: expandable Codex, separate faction goals/disposition/symbol fields, three objective states, validation and backup roundtrip.');
 
@@ -487,3 +486,43 @@ console.log('Passed: 49 PDF creatures, seven structured attributes each, linked 
 
 assert.equal(run("gm.codex.filter(e=>e.kind==='creature'&&e.sourceDocument==='bestiary2.pdf').length"),25);assert.equal(run('gmInstallBestiaryPdf2()'),false);assert(run("gm.codex.filter(e=>e.kind==='creature'&&e.sourceDocument==='bestiary2.pdf').every(e=>Object.keys(e.attributeValues).length===7&&e.weaponIds.every(id=>gm.codex.some(w=>w.id===id&&w.kind==='weapon'))&&e.traitIds.every(id=>gm.codex.some(t=>t.id===id&&t.kind==='trait')))") );assert.equal(run("gm.codex.find(e=>e.name==='Nosferatu').deadly"),2);assert.equal(run("gm.codex.find(e=>e.name==='Water Undine').deadly"),3);assert.equal(run("gm.codex.find(e=>e.name==='Pit Dragon').thresholds"),'26/32/38/44 (Natural 6)');assert(run('gmValidate(JSON.parse(JSON.stringify(gm)))'));
 console.log('Passed: 25 remaining PDF creatures, seven attributes, linked entries, Deadly values and idempotent install.');
+// Chase setup uses current session attendance and independent participant snapshots.
+run("gmCreate('campaign','Chase setup test');characters=[{id:'chase-hero',campaignId:gm.campaignId,values:{name:'Runner',attribute_agility:50}}];gmCreate('session','Chase session');gmToggle('session','chase-hero',true);tab='Trackers'");
+assert(run('gmBeginChaseSetup()'));assert(run("gmChaseDraftAdd('hero:chase-hero','escapee')"));assert(run("gmChaseDraftAdd('creature:bestiary-core-creature-air-sylph','pursuer')"));assert.equal(run("gmChaseDraftAdd('hero:missing')"),false);
+run('gmChaseDraft.length=6;gmChaseDraft.people[0].headstart=true');assert(run('gmCreatePursuit(()=>0)'));assert.equal(run('gmScene().pursuit.length'),6);assert.equal(run('gmScene().pursuit.rolls.length'),6);assert.equal(run('gmScene().pursuit.rolls[0][0]'),run('gmScene().pursuit.people[0].ab+3'));assert.equal(run('gmScene().pursuit.rolls[0][1]'),16);
+assert(run('gmRollPursuit(1,0,()=>0)'));assert.equal(run('gmScene().pursuit.rolls[1][1]'),16);assert.equal(run('gmPursuitTotal(gmScene().pursuit,1,1)'),32);assert(run('gmPursuitLayout()').includes('gm-pursuit-lowest'));assert(run('gmPursuitLayout()').includes('Peril thresholds'));
+run('globalThis.chaseSnapshot=JSON.parse(JSON.stringify(gm))');assert(run('gmValidate(chaseSnapshot)'));assert.throws(()=>run("gmValidate({...gm,trackers:gm.trackers.map(s=>({...s,pursuit:{...s.pursuit,length:4}}))})"));
+run('gmToggleSessionLock()');const lockedPursuit=run('JSON.stringify(gmScene().pursuit)');assert.equal(run('gmRollPursuit(2,0)'),false);assert.equal(run('gmAutoPursuit(2)'),false);assert.equal(run('JSON.stringify(gmScene().pursuit)'),lockedPursuit);
+console.log('Passed: chase setup, session eligibility, head starts, NPC autorolls, cumulative totals, highlights, validation and locks.');
+run("gmSession().locked=false;gmScene().pursuit.people.reverse();gmScene().pursuit.rolls.forEach(r=>r.reverse())");const orderedChase=run('gmPursuitLayout()');const tableHead=orderedChase.split('<thead>')[1].split('</thead>')[0];assert(tableHead.indexOf('Runner')<tableHead.indexOf('Air Sylph'));assert(!orderedChase.includes('<th>Initial</th>'));assert.equal(run('gmScene().pursuit.rolls.length'),6);assert(orderedChase.includes('gm-chase-role-escapee'));assert(orderedChase.includes('gm-chase-role-pursuer'));
+run("gmScene().pursuit.rolls.push(gmScene().pursuit.people.map(()=>''));gmPursuitLayout()");assert.equal(run('gmScene().pursuit.rolls.length'),6);
+console.log('Passed: initial roll is Round 1, escapee-first display preserves column values, role colors and legacy empty-row migration.');
+assert(run('gmBeginChaseSetup()'));const defaultChaseSources=run('gmChaseSearchResults()');assert(defaultChaseSources.includes('Runner'));assert(!defaultChaseSources.includes('data-chase-source="creature:'));assert(!defaultChaseSources.includes('data-chase-source="npc:'));assert(run("gmChaseSearchResults('air sylph')").includes('Air Sylph'));assert(!run("gmChaseSearchResults('air sylph')").includes('Harpy Flock'));assert(run("gmChaseSearchResults('no-such-participant')").includes('No matching participants'));
+console.log('Passed: survivor-only initial chase list, searchable Bestiary and empty results.');
+run("gmChaseDraftAdd('hero:chase-hero','escapee');gmChaseDraft.people[0].headstart=true;gmChaseDraftAdd('hero:chase-hero','pursuer')");assert.equal(run('gmChaseDraft.people[0].headstart'),false);assert(!run('gmChaseSetupLayout()').includes('data-chase-person='));
+run("gmChaseDraft.people[0].headstart=true;gmChaseDraftAdd('creature:bestiary-core-creature-air-sylph','escapee')");assert(run('gmCreatePursuit(()=>0)'));assert.equal(run("gmScene().pursuit.people.find(p=>p.role==='pursuer').headstart"),false);assert.equal(run("gmScene().pursuit.rolls[0][0]"),run("gmScene().pursuit.people[0].ab+2"));
+console.log('Passed: pursuers cannot receive head starts, role changes clear head start, creation normalizes draft values.');
+run("gmQuickTracker('chase');globalThis.blankChaseId=gmScene().id");assert(run('gmChaseWorksheet()').includes('setup-saved-chase'));assert(!run('gmChaseWorksheet()').includes('Escapee from Survivors'));
+assert(run('gmBeginChaseSetup(blankChaseId)'));run("gmChaseDraftAdd('hero:chase-hero','escapee');gmChaseDraftAdd('creature:bestiary-core-creature-air-sylph','pursuer');globalThis.trackerCountBeforeSetup=gm.trackers.length;globalThis.actualGmSave=gmSave;globalThis.creationWrites=[];gmSave=()=>{creationWrites.push(JSON.parse(JSON.stringify(gm)));return false;}");assert(run('gmCreatePursuit(()=>0)'));assert.equal(run('creationWrites.length'),1);assert(run('creationWrites[0].trackers.find(t=>t.id===blankChaseId).pursuit'));assert.equal(run('gm.trackers.length'),run('trackerCountBeforeSetup'));run('gmSave=actualGmSave');
+run("gmQuickTracker('chase');gmScene().chaseSheet={condition:'Escape',escapee:'Runner',pursuers:['Old foe'],rounds:Array.from({length:9},(_,i)=>i===0?[12,8]:['',''])}");assert(run('gmChaseWorksheet()').includes('gm-pursuit-table'));assert.equal(run('gmScene().pursuit.rolls[0][1]'),8);assert.equal(run('gmScene().chaseSheet.rounds[0][1]'),8);
+console.log('Passed: saved empty chase uses setup, single completed save, no duplicate tracker, and legacy worksheet migration retains results.');
+run("gmBeginChaseSetup();gmChaseDraftAdd('hero:chase-hero','escapee');gmChaseDraftAdd('creature:bestiary-core-creature-air-sylph','pursuer');gmCreatePursuit(()=>0);globalThis.beforeCombatChaseId=gmScene().id;gmScene().pursuit.people[1].peril='imperiled';globalThis.beforeCombatChase=JSON.stringify(gmScene().pursuit)");assert(run('gmPursuitLayout()').includes('Switch to combat'));assert(run('gmSwitchChaseToCombat()'));assert.equal(run('gmScene().trackerKind'),'combat');assert.equal(run('gmScene().combatRoster.length'),2);assert.equal(run("gmCombatState(gmScene().combatRoster[1].id).peril"),'imperiled');assert.equal(run('gmScene().sourceChaseId'),run('beforeCombatChaseId'));assert.equal(run('JSON.stringify(gm.trackers.find(t=>t.id===beforeCombatChaseId).pursuit)'),run('beforeCombatChase'));assert(run('gmValidate(JSON.parse(JSON.stringify(gm)))'));const combatCount=run('gm.trackers.length');run('gm.trackerId=beforeCombatChaseId');assert(run('gmSwitchChaseToCombat()'));assert.equal(run('gm.trackers.length'),combatCount);run('gm.trackerId=beforeCombatChaseId;gmToggleSessionLock()');assert.equal(run('gmSwitchChaseToCombat()'),false);
+console.log('Passed: chase switch preserves participants, initiative and peril, retains chase, avoids duplicate combats and honors locks.');
+// Storage compaction must not change exchange records or silently drop broken assets.
+const portraitFixture={version:1,portrait:'data:image/png;base64,AA==',nested:[{portrait:'data:image/png;base64,AA=='}],description:'ordinary text'};
+const compactPortraits=context.gmPackStorage(portraitFixture,123);
+assert.equal(compactPortraits.portraits.length,1);
+assert.equal(JSON.stringify(compactPortraits).split('data:image/png;base64,AA==').length-1,1);
+assert.equal(JSON.stringify(context.gmUnpackStorage(compactPortraits)),JSON.stringify({...portraitFixture,storageSavedAt:123}));
+portraitFixture.nested[0].portrait='';assert.equal(context.gmUnpackStorage(compactPortraits).nested[0].portrait,'data:image/png;base64,AA==');
+assert.equal(context.gmUnpackStorage(portraitFixture),portraitFixture);
+assert.throws(()=>context.gmUnpackStorage({...compactPortraits,portraits:[]}));
+assert.throws(()=>context.gmUnpackStorage({...compactPortraits,version:99}));
+assert.throws(()=>context.gmUnpackStorage({...compactPortraits,portraits:['https://example.com/image.png']}));
+run("globalThis.savedAttributeReader=gmCreatureAttributeValues;globalThis.attributeReads=0;gmCreatureAttributeValues=e=>{attributeReads++;return savedAttributeReader(e);};gmChaseSources('')");
+assert.equal(run('attributeReads'),0,'Initial survivor search must not calculate every creature');
+run("gmCreatureAttributeValues=savedAttributeReader");
+console.log('Passed: deduplicated portrait snapshots, immutable copies, legacy storage, invalid asset rejection and filtered chase calculations.');
+
+assert.equal(run("tabs.indexOf('Sessions')"),0);assert.equal(run("tabs.indexOf('Character Summary')"),1);assert(!run('tabs').includes('Campaign Desk'));run("tab='Campaign Desk';render()");assert.equal(run('tab'),'Sessions');assert(run('gmWorkspace()').includes('<h3>Sessions</h3>'));assert(!run('gmDesignerLayout()').includes('gm-designer-sessions'));const factionState=run('JSON.stringify(gm)');assert(run('gmFactionForm()').includes('Generic faction symbol'));assert.equal(run('JSON.stringify(gm)'),factionState);assert(!run('gmFactionForm({name:"Custom",symbol:"data:image/png;base64,AA=="})').includes('Generic faction symbol'));
+console.log('Passed: Sessions navigation and legacy alias, separate campaign/session screens, generic faction emblem fallback without storing image copies, and custom symbol preservation.');
