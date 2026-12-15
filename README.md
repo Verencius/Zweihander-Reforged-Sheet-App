@@ -1,12 +1,15 @@
 # Zweihänder Reforged Character Forge
 
-An offline character sheet builder based on the accompanying World Anvil templates. Current app version: **1.6.1** (2026-12-08).
+An offline character sheet builder based on the accompanying World Anvil templates. Current app version: **1.6.2** (2026-12-15).
 
 ## Start
 
 Download **Character Forge.html** and open it in a modern browser. This single file contains the entire app: no installation, account, server, or internet connection is required.
 
 ## Features
+
+- Connected CharacterForge folder autosave with one file per Survivor, remembered access, conflict protection and interrupted-save recovery.
+- Export to Alchemy for the avatar and generated public biography.
 
 - Editable identity, equipment, magic, advancement and condition tracks.
 - A bundled Core catalog of all 248 spells from the supplied v1.2 Core Rulebook, PDF pages 308–369 (printed pages 303–364), superseding the older spell cards. The one-time import replaces same-name Core spell values with the rulebook wording and consolidates Core duplicates, preserving IDs and locks; custom libraries and character copies remain intact. Lay On Hands uses Close and Near/Far is a supported range.
@@ -198,3 +201,15 @@ Database schema 6 declares per-character magic favorites. Existing schemas 1–5
 Character Forge now opens database schema 7 used by GM Companion, as well as legacy schemas 0–6. This fixes the schema-7/newer-than-supported-6 startup error without downgrading or clearing saved data. When replacing a local HTML file, close older app tabs and keep the same filename, folder and browser so browser storage remains available.
 
 Existing characterId, revision and updatedAt metadata survives single-character import/export, full backups and reloads. Forge increments an existing source revision when player character content changes; unchanged saves and GM-only edits do not increment it. Legacy characters without source identity remain accepted. Unsupported future schemas still stop before writes.
+
+## Folder autosave
+
+Open **Settings → Saving and backups → Set up CharacterForge** in desktop Chrome or Edge. Choose a parent folder; Forge creates **CharacterForge** inside it, or uses that folder directly if selected. Each new Survivor gets a stable `survivor-….json` file automatically. Subsequent edits save after a short pause. Campaigns and libraries live in `shared.json`, and `workspace.json` records the active roster. Keep the whole folder together: the Survivor files contain current and previous committed versions for recovery.
+
+The browser remembers folder access when possible and loads the connected workspace on startup. Use **Reconnect CharacterForge** when permission needs renewal. If browser and folder changes differ, choose **Load folder data** or **Save browser data**; neither copy is overwritten automatically. **Retry save** resumes an interrupted write. **Save now** flushes pending edits. Disconnecting preserves files and browser data. Removed Survivor files remain on disk for recovery and are not automatically reimported.
+
+A local folder or synced Google Drive/OneDrive folder works. Use one app tab or computer at a time and allow sync to finish before switching. Browser autosave and portable JSON backups remain available.
+
+## Alchemy export
+
+Use **Export to Alchemy** beside Save JSON, then **Alchemy → Library → Characters → Create → Import**. The JSON includes the avatar and generated public biography, ending at “Yet I lived to tell the tale.” Private notes and game statistics stay in Forge. This creates a new character snapshot rather than synchronizing an existing copy. The export currently targets the published **Survivor — Public Profile** sheet in **Of Elves and Men**; its sheet ID is Universe-specific.

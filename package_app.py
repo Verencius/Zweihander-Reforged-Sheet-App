@@ -31,7 +31,8 @@ s=s.replace('<script src="woodwose-talents.js"></script>','<script>'+ (p/'woodwo
 s=s.replace('<script src="hitter-talents.js"></script>','<script>'+ (p/'hitter-talents.js').read_text(encoding='utf-8-sig')+'</script>')
 s=s.replace('<script src="professional-talents.js"></script>','<script>'+ (p/'professional-talents.js').read_text(encoding='utf-8-sig')+'</script>')
 s=s.replace('<script src="spell-cards.js"></script>','<script>'+ (p/'spell-cards.js').read_text(encoding='utf-8-sig')+'</script>')
-(p/'Character Forge.html').write_text(s,encoding='utf-8')
+s=s.replace('<script src="forge-folder.js"></script>','<script>'+ (p/'forge-folder.js').read_text(encoding='utf-8-sig')+'</script>')
+(p/'Character Forge.html').write_text(s,encoding='utf-8',newline='\n')
 print('Built self-contained Character Forge.html')
 
 app=(p/'app.js').read_text(encoding='utf-8-sig')
@@ -40,4 +41,4 @@ if not release: raise ValueError('Missing app release version')
 database=re.search(r'const DATABASE=Object\.freeze\((\{[^\n]+\})\);',app)
 if not database: raise ValueError('Missing database version metadata')
 manifest={'version':release[1],'date':release[2],'sha256':hashlib.sha256((p/'Character Forge.html').read_bytes()).hexdigest(),'database':json.loads(database[1])}
-(p/'version.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8')
+(p/'version.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8',newline='\n')

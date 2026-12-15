@@ -1,3 +1,10 @@
+# Character Forge v1.6.2 — 2026-12-15
+
+- Add a connected CharacterForge folder with automatic per-Survivor JSON saves, shared campaigns/libraries, remembered folder access, startup loading and permission renewal.
+- Protect conflicting browser/folder edits; preserve previous committed versions during interrupted writes; retain removed Survivor files for recovery.
+- Add Settings controls, a setup/status banner, retry/disconnect support and durable-save regression tests.
+- Include Export to Alchemy for the Survivor avatar and generated public biography.
+
 # Character Forge v1.6.1 — 2026-12-08
 
 - Fix startup when browser data declares shared schema 7, as written by GM Companion. Older schema 0–6 saves and imports still migrate; unsupported future schemas remain protected against writes.
