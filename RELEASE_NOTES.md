@@ -1,3 +1,8 @@
+# Character Forge v1.6.3 — 2026-12-15
+
+- Move connected-folder setup and saving status into Settings → Saving and backups; remove the panel from Overview.
+- Keep folder conflict recovery, retry and permission controls together in Settings.
+
 # Character Forge v1.6.2 — 2026-12-15
 
 - Add a connected CharacterForge folder with automatic per-Survivor JSON saves, shared campaigns/libraries, remembered folder access, startup loading and permission renewal.

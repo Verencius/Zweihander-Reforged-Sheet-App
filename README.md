@@ -1,6 +1,6 @@
 # Zweihänder Reforged Character Forge
 
-An offline character sheet builder based on the accompanying World Anvil templates. Current app version: **1.6.2** (2026-12-15).
+An offline character sheet builder based on the accompanying World Anvil templates. Current app version: **1.6.3** (2026-12-15).
 
 ## Start
 

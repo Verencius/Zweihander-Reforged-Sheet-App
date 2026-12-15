@@ -1,0 +1,4 @@
+81f23ff07bc6adb08a51652a85392f75493586a38f62e8d46c6bc8fbcd743566  Character Forge.html
+be50fe0a42430e2b2c6e9e61666b52effb937af91090b13651f1e5fed7b06c6a  version.json
+b1b04d6bd49673b0267aae3414d34954f426c56e5dfac3ad046b7b42b380ea3b  downloads/Character-Forge-v1.6.3.zip
+2564091109f5c759836cdb30b2d2b0c61e99e5483b2491a18abec266cd153efc  downloads/Character-Forge-v1.6.3-Source.zip
