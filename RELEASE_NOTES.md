@@ -1,3 +1,14 @@
+# Character Forge v1.7.0 — 2026-12-22
+
+**Export to Alchemy** now creates a detailed Survivor in Of Elves and Men.
+
+- Keep the avatar and generated public biography.
+- Export all seven adjusted attributes and their final bonuses.
+- Fill all 21 skills using the attribute score plus 10 percentage points per purchased advance.
+- Include named weapons with skill, distance, damage, damage type, load and qualities. Active status stays in Forge.
+
+In Alchemy, choose **Library → Characters → Create → Import** and select the exported JSON. Each import creates a new character.
+
 # Character Forge v1.6.3 — 2026-12-15
 
 - Move connected-folder setup and saving status into Settings → Saving and backups; remove the panel from Overview.

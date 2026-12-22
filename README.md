@@ -1,6 +1,6 @@
 # Zweihänder Reforged Character Forge
 
-An offline character sheet builder based on the accompanying World Anvil templates. Current app version: **1.6.3** (2026-12-15).
+An offline character sheet builder based on the accompanying World Anvil templates. Current app version: **1.7.0** (2026-12-22).
 
 ## Start
 
@@ -9,7 +9,7 @@ Download **Character Forge.html** and open it in a modern browser. This single f
 ## Features
 
 - Connected CharacterForge folder autosave with one file per Survivor, remembered access, conflict protection and interrupted-save recovery.
-- Export to Alchemy for the avatar and generated public biography.
+- Export to Alchemy for the avatar, public biography, attributes, bonuses, skills and weapons.
 
 - Editable identity, equipment, magic, advancement and condition tracks.
 - A bundled Core catalog of all 248 spells from the supplied v1.2 Core Rulebook, PDF pages 308–369 (printed pages 303–364), superseding the older spell cards. The one-time import replaces same-name Core spell values with the rulebook wording and consolidates Core duplicates, preserving IDs and locks; custom libraries and character copies remain intact. Lay On Hands uses Close and Near/Far is a supported range.
@@ -212,4 +212,4 @@ A local folder or synced Google Drive/OneDrive folder works. Use one app tab or 
 
 ## Alchemy export
 
-Use **Export to Alchemy** beside Save JSON, then **Alchemy → Library → Characters → Create → Import**. The JSON includes the avatar and generated public biography, ending at “Yet I lived to tell the tale.” Private notes and game statistics stay in Forge. This creates a new character snapshot rather than synchronizing an existing copy. The export currently targets the published **Survivor — Public Profile** sheet in **Of Elves and Men**; its sheet ID is Universe-specific.
+Choose **Export to Alchemy** beside Save JSON, then **Alchemy → Library → Characters → Create → Import**. The export includes the Survivor’s name, avatar, public biography, final attributes and bonuses, skill percentages and named weapons. The biography ends with “Yet I lived to tell the tale.” Each skill uses its attribute score plus 10 percentage points per purchased advance. Weapon status, private notes, Inner Strength and Tragic Flaw stay in Forge. Each import creates a new character using the detailed Survivor sheet in Of Elves and Men. Without an avatar, Alchemy uses its default image.
